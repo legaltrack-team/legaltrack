@@ -1,12 +1,15 @@
 # По умолчанию — тимлид
-*                   @legaltrack-team/leads
+*                       @legaltrack-team/leads
 
-# Бэкенд
-/backend/           @legaltrack-team/backend
+# Бэкенд (+ тимлид, чтобы у PR бэкендера всегда был ревьюер)
+/backend/               @legaltrack-team/backend @legaltrack-team/leads
 
-# Фронтенд
-/frontend/          @legaltrack-team/frontend
+# Фронтенд (+ тимлид)
+/frontend/              @legaltrack-team/frontend @legaltrack-team/leads
 
-# Инфраструктура и CI — тимлид
-/.github/           @legaltrack-team/leads
-/docker-compose.yml @legaltrack-team/leads
+# Документация, инфраструктура и CI — тимлид
+/docs/                  @legaltrack-team/leads
+/.github/               @legaltrack-team/leads
+/docker-compose.yml     @legaltrack-team/backend @legaltrack-team/leads
+/package.json           @legaltrack-team/leads
+/pnpm-workspace.yaml    @legaltrack-team/leads
