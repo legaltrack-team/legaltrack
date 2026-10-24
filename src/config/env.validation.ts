@@ -1,3 +1,4 @@
+// path: backend/src/config/env.validation.ts
 import { z } from 'zod';
 
 export const envSchema = z.object({

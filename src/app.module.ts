@@ -16,12 +16,24 @@ import { AuditModule } from './modules/audit/audit.module';
 import { AdminModule } from './modules/admin/admin.module';
 import {validate} from './config/env.validation';
 import { ConfigModule } from '@nestjs/config';
+import { LoggerModule } from 'nestjs-pino';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true, // делает ConfigService доступным во всех модулях без явного импорта
       validate,
+    }),
+    LoggerModule.forRoot({
+      pinoHttp: {
+      customProps: (req, res) => ({
+        context: 'HTTP',
+      }),
+      genReqId: (req: any) => req.requestId,
+      transport: process.env.NODE_ENV !== 'production'
+        ? { target: 'pino-pretty', options: { singleLine: true } }
+        : undefined,
+      }
     }),
     AuthModule,
     UsersModule,
