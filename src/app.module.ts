@@ -1,0 +1,45 @@
+import { Module } from '@nestjs/common';
+import { AuthModule } from './modules/auth/auth.module';
+import { UsersModule } from './modules/users/users.module';
+import { VerificationModule } from './modules/verification/verification.module';
+import { CatalogModule } from './modules/catalog/catalog.module';
+import { FirmsModule } from './modules/firms/firms.module';
+import { DictionariesModule } from './modules/dictionaries/dictionaries.module';
+import { TemplatesModule } from './modules/templates/templates.module';
+import { CasesModule } from './modules/cases/cases.module';
+import { StagesModule } from './modules/stages/stages.module';
+import { DocumentsModule } from './modules/documents/documents.module';
+import { ChatModule } from './modules/chat/chat.module';
+import { ReviewsModule } from './modules/reviews/reviews.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
+import { AuditModule } from './modules/audit/audit.module';
+import { AdminModule } from './modules/admin/admin.module';
+import {validate} from './config/env.validation';
+import { ConfigModule } from '@nestjs/config';
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true, // делает ConfigService доступным во всех модулях без явного импорта
+      validate,
+    }),
+    AuthModule,
+    UsersModule,
+    VerificationModule,
+    CatalogModule,
+    FirmsModule,
+    DictionariesModule,
+    TemplatesModule,
+    CasesModule,
+    StagesModule,
+    DocumentsModule,
+    ChatModule,
+    ReviewsModule,
+    NotificationsModule,
+    AuditModule,
+    AdminModule
+  ],
+  controllers: [],
+  providers: [],
+})
+export class AppModule {}
