@@ -17,6 +17,7 @@ import { AdminModule } from './modules/admin/admin.module';
 import {validate} from './config/env.validation';
 import { ConfigModule } from '@nestjs/config';
 import { LoggerModule } from 'nestjs-pino';
+import { HealthModule } from './modules/health/health.module';
 
 @Module({
   imports: [
@@ -49,7 +50,8 @@ import { LoggerModule } from 'nestjs-pino';
     ReviewsModule,
     NotificationsModule,
     AuditModule,
-    AdminModule
+    AdminModule,
+    HealthModule
   ],
   controllers: [],
   providers: [],

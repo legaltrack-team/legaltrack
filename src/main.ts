@@ -5,16 +5,30 @@ import { RequestIdInterceptor } from './common/interceptors/request-id.intercept
 import { ProblemDetailsFilter } from './common/filters/problem-details.filter';
 import { ConfigService } from '@nestjs/config';
 import { EnvConfig } from './config/env.validation';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
 
   app.useLogger(app.get(Logger));
   app.useGlobalInterceptors(new LoggerErrorInterceptor());
-
   app.useGlobalInterceptors(new RequestIdInterceptor());
-
   app.useGlobalFilters(new ProblemDetailsFilter());
+
+  app.setGlobalPrefix('api/v1', {
+    exclude: ['health', 'ready'],
+  });
+
+  // Конфигурация Swagger
+  const config = new DocumentBuilder()
+    .setTitle('LegalTrack API')
+    .setDescription('Платформа юристов и трекинга юридических процессов')
+    .setVersion('2.0')
+    .addBearerAuth()
+    .build();
+
+  const document = SwaggerModule.createDocument(app, config);
+  SwaggerModule.setup('api/docs', app, document);
 
   const configService = app.get(ConfigService<EnvConfig, true>);
   const port = configService.get('PORT', { infer: true });

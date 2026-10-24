@@ -11,8 +11,7 @@ export class RequestIdInterceptor implements NestInterceptor {
 
     const requestId = req.headers['x-request-id'] || uuidv();
     req.requestId = requestId;
-    res.setHeader('X-Request-ID', requestId);
-
+    res.header('X-Request-Id', requestId);
     return next.handle();
   }
 }
