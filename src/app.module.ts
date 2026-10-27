@@ -18,6 +18,7 @@ import {validate} from './config/env.validation';
 import { ConfigModule } from '@nestjs/config';
 import { LoggerModule } from 'nestjs-pino';
 import { HealthModule } from './modules/health/health.module';
+import { DatabaseModule } from './database/database.module';
 
 @Module({
   imports: [
@@ -36,6 +37,7 @@ import { HealthModule } from './modules/health/health.module';
         : undefined,
       }
     }),
+    DatabaseModule,
     AuthModule,
     UsersModule,
     VerificationModule,
