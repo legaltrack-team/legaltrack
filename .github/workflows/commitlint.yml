@@ -1,0 +1,33 @@
+name: commitlint
+on:
+  push:
+    branches: ['**']
+permissions:
+  contents: read
+jobs:
+  commitlint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Check commits in this push
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          if [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            # новая ветка: проверяем коммиты, которых нет в develop/main
+            BASE=$(git merge-base origin/develop "$AFTER" 2>/dev/null || git merge-base origin/main "$AFTER")
+            pnpm exec commitlint --from "$BASE" --to "$AFTER" --verbose
+          else
+            pnpm exec commitlint --from "$BEFORE" --to "$AFTER" --verbose
+          fi

@@ -434,7 +434,7 @@ IN_PROGRESS ──► COMPLETED  (завершено; дело уходит в �
 - **Производительность:** p95 чтения ≤ 300 мс при 200 RPS; доставка сообщения чата ≤ 1 с; каталог ≤ 500 мс с фильтрами. Индексы: `cases(clientId,status)`, `cases(lawyerId,status)`, `cases(firmId,status)`, `case_stages(caseId,order)`, `chat_messages(chatId,createdAt)`, `reviews(targetType,targetId,status)`, `audit_log(caseId,occurredAt)`, trigram-индекс по ФИО/наименованию для поиска.
 - **Надёжность:** миграции без простоя; фоновые задачи (email, антивирус, пересчёт рейтинга, задачи перепроверки, access log) — BullMQ + Redis с ретраями и DLQ; WebSocket — масштабирование через Redis adapter.
 - **Наблюдаемость:** структурные логи (pino) с `requestId`, метрики Prometheus, healthchecks, Sentry.
-- **Качество:** покрытие unit ≥ 80% для application/domain, e2e на все критические сценарии, линтеры и CI на каждый PR.
+- **Качество:** покрытие unit ≥ 80% для application/domain, e2e на все критические сценарии, линтеры и CI на каждый push.
 - **UI:** WCAG 2.1 AA, адаптивность от 360 px, язык интерфейса — русский (i18n-ready, с заделом на белорусский).
 
 ---
@@ -561,7 +561,7 @@ frontend/
 | QA | 1 | Тест-план, ручное и автотестирование, e2e, нагрузка, регресс |
 | Дизайнер UI/UX | 1 (частичная занятость) | Исследование, прототипы, UI-kit, тексты для клиента |
 
-**Правила:** двухнедельные спринты, trunk-based, обязательный code review (≥ 1 аппрув), контракт API в OpenAPI до начала экрана, Conventional Commits, CI блокирует merge при падении lint/test.
+**Правила:** двухнедельные спринты; ветка задачи → `develop` → проверка тимлидом и QA → `main`, без pull request, слияния через Sublime Merge (ADR-003, `docs/git-workflow.md`); контракт API в OpenAPI до начала экрана; Conventional Commits; в `develop` сливается только код с зелёными тестами и CI.
 
 ---
 
