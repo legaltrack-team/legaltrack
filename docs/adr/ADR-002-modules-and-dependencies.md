@@ -56,6 +56,13 @@ modules/cases/
 - доменные события модуля (`CaseStatusChanged`, `CaseReassigned`, …);
 - публичные типы (идентификаторы, enum статусов).
 
+Пример для модуля verification (модерация квалификации):
+`modules/verification/index.ts` экспортирует:
+- `VerificationModule`;
+- `VerificationFacade`;
+- доменные события модуля: `CredentialSubmitted`, `CredentialApproved`, `CredentialRejected`;
+- публичные типы (`CredentialId`, `CredentialStatus enum`).
+
 ### 1.3. Правила слоёв внутри модуля
 
 ```
@@ -88,10 +95,10 @@ presentation ──► application ──► domain ◄── infrastructure
 |---|---|---|
 | `audit` | — | — (его вызывают все) |
 | `dictionaries` | `audit` | — |
-| `users` | `audit` | — |
+| `users` | `audit` | `verification (CredentialApproved, CredentialRejected)` |
 | `auth` | `users`, `audit` | — |
 | `verification` | `users`, `audit` | — |
-| `firms` | `users`, `verification`, `audit` | `cases` |
+| `firms` | `users`, `verification`, `audit` | `cases`, `verification (CredentialApproved для конторы)` |
 | `templates` | `dictionaries`, `audit` | — |
 | `cases` | `templates`, `users`, `firms`, `verification`, `audit` | `users` (`UserAnonymized`) |
 | `stages` | `cases`, `audit` | `cases` (`CaseCreated` — копирование этапов) |
