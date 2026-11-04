@@ -1,7 +1,13 @@
 name: commitlint
+# Проверяет формат коммитов (ADR-003, раздел 3).
+# Запускается только в ветках задач: в develop и main код попадает слиянием
+# уже проверенных веток. Проверяются только НОВЫЕ коммиты этой ветки:
+# - коммиты, которые уже были на GitHub до этого push, не проверяются заново;
+# - коммиты, пришедшие из develop или main (при подтягивании develop в ветку), не проверяются;
+# - коммиты слияния не проверяются.
 on:
   push:
-    branches: ['**']
+    branches-ignore: [main, develop]
 permissions:
   contents: read
 jobs:
@@ -11,23 +17,30 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 9
+      - uses: pnpm/action-setup@v4   # версия pnpm берётся из packageManager в package.json
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Check commits in this push
+      - name: Check new commits of this branch
         env:
           BEFORE: ${{ github.event.before }}
           AFTER: ${{ github.sha }}
         run: |
-          if [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
-            # новая ветка: проверяем коммиты, которых нет в develop/main
-            BASE=$(git merge-base origin/develop "$AFTER" 2>/dev/null || git merge-base origin/main "$AFTER")
-            pnpm exec commitlint --from "$BASE" --to "$AFTER" --verbose
-          else
-            pnpm exec commitlint --from "$BEFORE" --to "$AFTER" --verbose
+          EXCLUDE="^origin/develop ^origin/main"
+          if [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then
+            EXCLUDE="$EXCLUDE ^$BEFORE"
           fi
+          COMMITS=$(git rev-list --no-merges "$AFTER" $EXCLUDE)
+          if [ -z "$COMMITS" ]; then
+            echo "Новых коммитов для проверки нет."
+            exit 0
+          fi
+          FAILED=0
+          for SHA in $COMMITS; do
+            echo "::group::$(git log -1 --format='%h %s' "$SHA")"
+            git log -1 --format=%B "$SHA" | pnpm exec commitlint || FAILED=1
+            echo "::endgroup::"
+          done
+          exit $FAILED
