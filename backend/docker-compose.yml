@@ -1,0 +1,186 @@
+# LegalTrack: local environment.
+# Infrastructure (postgres, redis, s3, mailpit, clamav) starts by default:
+#   docker compose up -d
+# Check the backend image (migrate + backend) with the "app" profile:
+#   docker compose --profile app up --build
+#
+# All secrets and image versions come from .env (see .env.example).
+# Everything is bound to 127.0.0.1: nothing is reachable from your LAN.
+
+name: legaltrack
+
+services:
+  # ---------------------------------------------------------------- Postgres
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-legaltrack}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres} # superuser: init only, the app never uses it
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Runs ONLY on an empty volume. After changing it: docker compose down -v
+      - ./docker/init-roles.sql:/docker-entrypoint-initdb.d/01-init-roles.sql:ro
+    healthcheck:
+      # -h 127.0.0.1 forces TCP. During init Postgres listens only on a unix
+      # socket, so without -h the check could pass before init scripts finish.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-legaltrack}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+  # ------------------------------------------------------------------- Redis
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"] # BullMQ queues survive restarts
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # ---------------------------------------------- S3-compatible object storage
+  # MinIO community images were removed from Docker Hub/quay.io (see README / ADR note),
+  # so we use SeaweedFS (Apache-2.0). Service is named "s3" on purpose: the backend only
+  # knows "an S3 endpoint", the vendor can change again without touching app code.
+  s3:
+    image: chrislusf/seaweedfs:${SEAWEEDFS_VERSION}
+    command: ["server", "-s3", "-dir=/data", "-ip.bind=0.0.0.0", "-master.volumeSizeLimitMB=1024"]
+    environment:
+      # Admin credentials for the S3 gateway. WITHOUT them SeaweedFS may allow anonymous
+      # access, so always test: curl -i http://127.0.0.1:8333/documents/ -> must NOT be 200
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:?set S3_ACCESS_KEY in .env}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:?set S3_SECRET_KEY in .env}
+    ports:
+      - "127.0.0.1:8333:8333" # S3 API
+      - "127.0.0.1:9333:9333" # master UI (cluster status)
+    volumes:
+      - s3-data:/data
+    healthcheck:
+      # Checks the master only. The S3 gateway may start a bit later: s3-init retries.
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:9333/cluster/status"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+  # One-shot job: creates PRIVATE buckets and exits (status "Exited (0)" is normal)
+  s3-init:
+    image: amazon/aws-cli:${AWS_CLI_VERSION:-latest}
+    depends_on:
+      s3:
+        condition: service_healthy
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY}
+      AWS_DEFAULT_REGION: us-east-1
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        S3="aws --endpoint-url http://s3:8333"
+        # wait for the S3 gateway (up to ~60 s)
+        i=0
+        until $$S3 s3api list-buckets >/dev/null 2>&1; do
+          i=$$((i+1)); [ "$$i" -ge 30 ] && echo "S3 gateway not ready" && exit 1
+          sleep 2
+        done
+        for b in documents avatars; do
+          $$S3 s3api head-bucket --bucket "$$b" 2>/dev/null || $$S3 s3api create-bucket --bucket "$$b"
+        done
+        echo "buckets ready"
+    restart: "no"
+
+  # ----------------------------------------------------------------- Mailpit
+  mailpit:
+    image: axllent/mailpit:${MAILPIT_VERSION}
+    ports:
+      - "127.0.0.1:1025:1025" # SMTP (backend sends here)
+      - "127.0.0.1:8025:8025" # web UI
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # ------------------------------------------------------------------ ClamAV
+  clamav:
+    image: clamav/clamav:${CLAMAV_VERSION}
+    ports:
+      - "127.0.0.1:3310:3310"
+    volumes:
+      - clamav-data:/var/lib/clamav # signatures: avoids re-downloading on every start
+    healthcheck:
+      # Healthy only when clamd is actually answering (not just "network is up")
+      test: ["CMD", "/usr/local/bin/clamdcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s # first start downloads signatures: 1-3 minutes, ~1-2 GB RAM
+
+  # ------------------------------------------- Backend (profile "app" only)
+  migrate:
+    profiles: ["app"]
+    build:
+      context: . # directory containing the Dockerfile and pnpm-lock.yaml; adjust for your layout
+      target: migrator
+    environment:
+      DATABASE_URL: postgresql://migrator:${MIGRATOR_PASSWORD:?set MIGRATOR_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-legaltrack}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  backend:
+    profiles: ["app"]
+    build:
+      context: .
+      target: runner
+    image: legaltrack-backend:local
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      # Inside the compose network the host is "postgres", not "localhost"
+      DATABASE_URL: postgresql://app_role:${APP_ROLE_PASSWORD:?set APP_ROLE_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-legaltrack}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      # Not in your Zod schema yet; they will be needed by later tasks:
+      REDIS_URL: redis://redis:6379
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+      S3_ENDPOINT: http://s3:8333
+      S3_REGION: us-east-1
+      S3_FORCE_PATH_STYLE: "true"
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY}
+      S3_SECRET_KEY: ${S3_SECRET_KEY}
+      S3_BUCKET_DOCUMENTS: documents
+      S3_BUCKET_AVATARS: avatars
+      CLAMAV_HOST: clamav
+      CLAMAV_PORT: 3310
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3000:3000"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
+    stop_grace_period: 15s # time for enableShutdownHooks() before SIGKILL
+
+volumes:
+  pgdata:
+  redis-data:
+  s3-data:
+  clamav-data:
