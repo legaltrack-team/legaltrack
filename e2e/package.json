@@ -1,0 +1,14 @@
+{
+  "name": "legaltrack-e2e",
+  "version": "1.0.0",
+  "description": "E2E & API Access Matrix Data-Driven Tests for LegalTrack",
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.40.0",
+    "typescript": "^5.0.0"
+  }
+}
