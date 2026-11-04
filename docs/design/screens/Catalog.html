@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Каталог юристов</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"><style>
+body{margin:0}
+a{color:#8C1D3A}a:hover{color:#6E1530}
+
+body{font-family:Inter,system-ui,sans-serif}</style></head><body>
+
+<div style="min-height: 980px; background: #F6F8FA; font-family: Inter, system-ui, sans-serif; color: #1F2328">
+<header style="background: #FFFFFF; border-bottom: 1px solid #D0D7DE">
+<div style="max-width: 1200px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px">
+<a href="#" style="font-size: 20px; font-weight: 700; color: #1F2328; text-decoration: none">LegalTrack</a>
+<nav aria-label="Основная навигация" style="display: flex; gap: 4px; flex: 1 1 auto">
+<a href="#" aria-current="page" style="padding: 8px 12px; border-radius: 6px; background: #F7E9ED; color: #6E1530; font-weight: 600; text-decoration: none">Юристы</a>
+</nav>
+<div style="display: flex; gap: 8px">
+<a href="#" style="padding: 10px 16px; border-radius: 8px; color: #1F2328; text-decoration: none; font-weight: 500">Войти</a>
+<a href="#" style="padding: 10px 16px; border-radius: 8px; background: #8C1D3A; color: #FFFFFF; text-decoration: none; font-weight: 600">Регистрация</a>
+</div>
+</div>
+</header>
+<main style="max-width: 1200px; margin: 0 auto; padding: 28px 24px 40px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 700; flex: 1 1 280px">Юристы и конторы</h1>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #57606A; flex: 2 1 360px">Поиск по имени или названию
+<span style="display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; background: #FFFFFF; border: 1px solid #8C959F; border-radius: 8px">
+<svg width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="#57606A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+<input type="search" placeholder="Например, [фамилия юриста]" style="border: 0; outline: none; font: inherit; font-size: 15px; color: #1F2328; flex: 1; min-width: 0; background: transparent">
+</span>
+</label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #57606A; flex: 1 1 200px">Сортировка
+<select style="height: 44px; padding: 0 10px; border: 1px solid #8C959F; border-radius: 8px; font: inherit; font-size: 15px; background: #FFFFFF; color: #1F2328">
+<option>По рейтингу</option><option>По завершённым делам</option><option>Сначала новые</option>
+</select>
+</label>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<aside aria-label="Фильтры" style="flex: 1 1 220px; max-width: 280px; background: #FFFFFF; border: 1px solid #D0D7DE; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 18px">
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
+<legend style="font-size: 14px; font-weight: 700; margin-bottom: 8px">Тип</legend>
+<label style="display: flex; gap: 10px; align-items: center; font-size: 14px"><input type="checkbox" checked="" style="width: 18px; height: 18px"> Частные юристы</label>
+<label style="display: flex; gap: 10px; align-items: center; font-size: 14px"><input type="checkbox" checked="" style="width: 18px; height: 18px"> Конторы</label>
+</fieldset>
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
+<legend style="font-size: 14px; font-weight: 700; margin-bottom: 8px">Сферы права</legend>
+
+<label style="display: flex; gap: 10px; align-items: center; font-size: 14px"><input type="checkbox" style="width: 18px; height: 18px"> Гражданское</label>
+
+<label style="display: flex; gap: 10px; align-items: center; font-size: 14px"><input type="checkbox" style="width: 18px; height: 18px"> Семейное</label>
+
+<label style="display: flex; gap: 10px; align-items: center; font-size: 14px"><input type="checkbox" checked="" style="width: 18px; height: 18px"> Наследственное</label>
+
+<label style="display: flex; gap: 10px; align-items: center; font-size: 14px"><input type="checkbox" style="width: 18px; height: 18px"> Уголовное</label>
+
+<label style="display: flex; gap: 10px; align-items: center; font-size: 14px"><input type="checkbox" style="width: 18px; height: 18px"> Административное</label>
+
+<label style="display: flex; gap: 10px; align-items: center; font-size: 14px"><input type="checkbox" style="width: 18px; height: 18px"> Трудовое</label>
+
+<label style="display: flex; gap: 10px; align-items: center; font-size: 14px"><input type="checkbox" style="width: 18px; height: 18px"> Жилищное</label>
+
+<label style="display: flex; gap: 10px; align-items: center; font-size: 14px"><input type="checkbox" style="width: 18px; height: 18px"> Хозяйственное</label>
+
+</fieldset>
+<button type="button" style="height: 40px; border: 1px solid #D0D7DE; background: #FFFFFF; border-radius: 8px; font: inherit; font-size: 14px; color: #1F2328; cursor: pointer">Сбросить фильтры</button>
+</aside>
+<section aria-label="Результаты" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-size: 14px; color: #57606A">Найдено: [N]</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px">
+
+<a href="Profile.html" style="background: #FFFFFF; border: 1px solid #D0D7DE; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; color: #1F2328; text-decoration: none">
+<div style="display: flex; gap: 12px; align-items: center">
+<div aria-hidden="true" style="width: 56px; height: 56px; border-radius: 50%; background: #E6EAEF; flex: none"></div>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<span style="font-size: 16px; font-weight: 700">[ФИО юриста]</span>
+<span style="font-size: 13px; color: #57606A">Частный юрист</span>
+</div>
+</div>
+<span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: #F7E9ED; color: #6E1530; font-size: 12px; font-weight: 600">
+<svg width="14" height="14" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
+Лицензия проверена · Адвокат</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+
+<span style="padding: 3px 8px; border-radius: 6px; background: #EEF1F4; font-size: 12px; color: #3D444D">Наследственное</span>
+
+<span style="padding: 3px 8px; border-radius: 6px; background: #EEF1F4; font-size: 12px; color: #3D444D">Семейное</span>
+
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: #3D444D; border-top: 1px solid #E6EAEF; padding-top: 10px">
+<span><b style="color: #1F2328">★ [рейтинг]</b> · [N] отзывов</span>
+<span>Завершено дел: [N]</span>
+<span>Практикует с [год]</span>
+</div>
+</a>
+
+<a href="Profile.html" style="background: #FFFFFF; border: 1px solid #D0D7DE; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; color: #1F2328; text-decoration: none">
+<div style="display: flex; gap: 12px; align-items: center">
+<div aria-hidden="true" style="width: 56px; height: 56px; border-radius: 10px; background: #E6EAEF; flex: none"></div>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<span style="font-size: 16px; font-weight: 700">[Название конторы]</span>
+<span style="font-size: 13px; color: #57606A">Контора</span>
+</div>
+</div>
+<span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: #F7E9ED; color: #6E1530; font-size: 12px; font-weight: 600">
+<svg width="14" height="14" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
+Лицензия проверена · Юридические услуги</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+
+<span style="padding: 3px 8px; border-radius: 6px; background: #EEF1F4; font-size: 12px; color: #3D444D">Хозяйственное</span>
+
+<span style="padding: 3px 8px; border-radius: 6px; background: #EEF1F4; font-size: 12px; color: #3D444D">Гражданское</span>
+
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: #3D444D; border-top: 1px solid #E6EAEF; padding-top: 10px">
+<span><b style="color: #1F2328">★ [рейтинг]</b> · [N] отзывов</span>
+<span>Завершено дел: [N]</span>
+<span>Юристов: [N]</span>
+</div>
+</a>
+
+<a href="Profile.html" style="background: #FFFFFF; border: 1px solid #D0D7DE; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; color: #1F2328; text-decoration: none">
+<div style="display: flex; gap: 12px; align-items: center">
+<div aria-hidden="true" style="width: 56px; height: 56px; border-radius: 50%; background: #E6EAEF; flex: none"></div>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<span style="font-size: 16px; font-weight: 700">[ФИО юриста]</span>
+<span style="font-size: 13px; color: #57606A">Частный юрист</span>
+</div>
+</div>
+<span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: #F7E9ED; color: #6E1530; font-size: 12px; font-weight: 600">
+<svg width="14" height="14" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
+Лицензия проверена · Адвокат</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+
+<span style="padding: 3px 8px; border-radius: 6px; background: #EEF1F4; font-size: 12px; color: #3D444D">Наследственное</span>
+
+<span style="padding: 3px 8px; border-radius: 6px; background: #EEF1F4; font-size: 12px; color: #3D444D">Жилищное</span>
+
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: #3D444D; border-top: 1px solid #E6EAEF; padding-top: 10px">
+<span><b style="color: #1F2328">★ [рейтинг]</b> · [N] отзывов</span>
+<span>Завершено дел: [N]</span>
+<span>Практикует с [год]</span>
+</div>
+</a>
+
+<a href="Profile.html" style="background: #FFFFFF; border: 1px solid #D0D7DE; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; color: #1F2328; text-decoration: none">
+<div style="display: flex; gap: 12px; align-items: center">
+<div aria-hidden="true" style="width: 56px; height: 56px; border-radius: 50%; background: #E6EAEF; flex: none"></div>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<span style="font-size: 16px; font-weight: 700">[ФИО юриста]</span>
+<span style="font-size: 13px; color: #57606A">Частный юрист</span>
+</div>
+</div>
+<span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: #F7E9ED; color: #6E1530; font-size: 12px; font-weight: 600">
+<svg width="14" height="14" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
+Лицензия проверена · Адвокат</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+
+<span style="padding: 3px 8px; border-radius: 6px; background: #EEF1F4; font-size: 12px; color: #3D444D">Наследственное</span>
+
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: #3D444D; border-top: 1px solid #E6EAEF; padding-top: 10px">
+<span><b style="color: #1F2328">★ [рейтинг]</b> · [N] отзывов</span>
+<span>Завершено дел: [N]</span>
+<span>Практикует с [год]</span>
+</div>
+</a>
+
+<a href="Profile.html" style="background: #FFFFFF; border: 1px solid #D0D7DE; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; color: #1F2328; text-decoration: none">
+<div style="display: flex; gap: 12px; align-items: center">
+<div aria-hidden="true" style="width: 56px; height: 56px; border-radius: 10px; background: #E6EAEF; flex: none"></div>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<span style="font-size: 16px; font-weight: 700">[Название конторы]</span>
+<span style="font-size: 13px; color: #57606A">Контора</span>
+</div>
+</div>
+<span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: #F7E9ED; color: #6E1530; font-size: 12px; font-weight: 600">
+<svg width="14" height="14" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
+Лицензия проверена · Юридические услуги</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+
+<span style="padding: 3px 8px; border-radius: 6px; background: #EEF1F4; font-size: 12px; color: #3D444D">Наследственное</span>
+
+<span style="padding: 3px 8px; border-radius: 6px; background: #EEF1F4; font-size: 12px; color: #3D444D">Трудовое</span>
+
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: #3D444D; border-top: 1px solid #E6EAEF; padding-top: 10px">
+<span><b style="color: #1F2328">★ [рейтинг]</b> · [N] отзывов</span>
+<span>Завершено дел: [N]</span>
+<span>Юристов: [N]</span>
+</div>
+</a>
+
+<a href="Profile.html" style="background: #FFFFFF; border: 1px solid #D0D7DE; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; color: #1F2328; text-decoration: none">
+<div style="display: flex; gap: 12px; align-items: center">
+<div aria-hidden="true" style="width: 56px; height: 56px; border-radius: 50%; background: #E6EAEF; flex: none"></div>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<span style="font-size: 16px; font-weight: 700">[ФИО юриста]</span>
+<span style="font-size: 13px; color: #57606A">Частный юрист</span>
+</div>
+</div>
+<span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: #F7E9ED; color: #6E1530; font-size: 12px; font-weight: 600">
+<svg width="14" height="14" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
+Лицензия проверена · Адвокат</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+
+<span style="padding: 3px 8px; border-radius: 6px; background: #EEF1F4; font-size: 12px; color: #3D444D">Гражданское</span>
+
+<span style="padding: 3px 8px; border-radius: 6px; background: #EEF1F4; font-size: 12px; color: #3D444D">Наследственное</span>
+
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: #3D444D; border-top: 1px solid #E6EAEF; padding-top: 10px">
+<span><b style="color: #1F2328">★ [рейтинг]</b> · [N] отзывов</span>
+<span>Завершено дел: [N]</span>
+<span>Практикует с [год]</span>
+</div>
+</a>
+
+</div>
+<nav aria-label="Страницы" style="display: flex; gap: 6px; justify-content: center; padding-top: 8px">
+<button type="button" aria-current="page" style="min-width: 44px; height: 44px; border-radius: 8px; border: 0; background: #1F2328; color: #FFFFFF; font: inherit; font-weight: 600">1</button>
+<button type="button" style="min-width: 44px; height: 44px; border-radius: 8px; border: 1px solid #D0D7DE; background: #FFFFFF; font: inherit">2</button>
+<button type="button" style="min-width: 44px; height: 44px; border-radius: 8px; border: 1px solid #D0D7DE; background: #FFFFFF; font: inherit">3</button>
+</nav>
+</section>
+</div>
+<p style="margin: 8px 0 0; padding: 14px 16px; background: #EEF1F4; border-radius: 8px; font-size: 13px; color: #3D444D">Каталог носит справочный характер. Платформа не оказывает юридических услуг и не отвечает за их качество. Написать юристу можно по контактам в его профиле.</p>
+</main>
+</div>
+</body></html>
