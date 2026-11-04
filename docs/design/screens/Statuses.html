@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Словарь статусов</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"><style>
+body{margin:0}
+a{color:#8C1D3A}a:hover{color:#6E1530}
+
+body{font-family:Inter,system-ui,sans-serif}</style></head><body>
+
+<div style="width: 1440px; height: 1560px; box-sizing: border-box; padding: 56px 64px; background: #F6F8FA; font-family: Inter, system-ui, sans-serif; color: #1F2328; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-size: 36px; font-weight: 700; letter-spacing: -0.01em">Словарь статусов</h1>
+<p style="margin: 0; font-size: 16px; color: #57606A">Как статусы из базы данных называются в интерфейсе. Цвет никогда не единственный признак — рядом всегда текст.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+
+<section style="background: #FFFFFF; border: 1px solid #D0D7DE; border-radius: 12px; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 700">Дело</h2>
+<div style="display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: 0; border-top: 1px solid #D0D7DE">
+
+<div style="padding: 10px 12px 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; align-items: flex-start; gap: 6px">
+<span style="display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #FFF1E0; color: #8A4600;">Ждёт подтверждения клиента</span>
+<code style="font-size: 12px; color: #57606A; font-family: ui-monospace, monospace">DRAFT</code>
+</div>
+<div style="padding: 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; line-height: 1.4">Юрист создал дело и отправил клиенту запрос на привязку.</span>
+
+<span style="font-size: 13px; color: #57606A; line-height: 1.4">Клиент видит: «Юрист [ФИО] добавил вас в дело — подтвердите»</span>
+
+</div>
+
+<div style="padding: 10px 12px 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; align-items: flex-start; gap: 6px">
+<span style="display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #FFF1E0; color: #8A4600;">Подбираем юриста</span>
+<code style="font-size: 12px; color: #57606A; font-family: ui-monospace, monospace">AWAITING_ASSIGNMENT</code>
+</div>
+<div style="padding: 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; line-height: 1.4">Дело конторы, клиент подтвердил, юрист ещё не назначен.</span>
+
+<span style="font-size: 13px; color: #57606A; line-height: 1.4">Контора видит: «Ожидает распределения»</span>
+
+</div>
+
+<div style="padding: 10px 12px 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; align-items: flex-start; gap: 6px">
+<span style="display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #F7E9ED; color: #6E1530;">В работе</span>
+<code style="font-size: 12px; color: #57606A; font-family: ui-monospace, monospace">IN_PROGRESS</code>
+</div>
+<div style="padding: 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; line-height: 1.4">Юрист ведёт дело, у клиента виден текущий этап.</span>
+
+</div>
+
+<div style="padding: 10px 12px 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; align-items: flex-start; gap: 6px">
+<span style="display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #FFF1E0; color: #8A4600;">Ждём ответа</span>
+<code style="font-size: 12px; color: #57606A; font-family: ui-monospace, monospace">WAITING</code>
+</div>
+<div style="padding: 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; line-height: 1.4">Ожидаем решения суда, нотариуса или госоргана. От клиента ничего не нужно.</span>
+
+</div>
+
+<div style="padding: 10px 12px 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; align-items: flex-start; gap: 6px">
+<span style="display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #EEF1F4; color: #3D444D;">Приостановлено</span>
+<code style="font-size: 12px; color: #57606A; font-family: ui-monospace, monospace">SUSPENDED</code>
+</div>
+<div style="padding: 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; line-height: 1.4">Работа временно остановлена. Причину юрист пишет в пояснении этапа.</span>
+
+</div>
+
+<div style="padding: 10px 12px 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; align-items: flex-start; gap: 6px">
+<span style="display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #1F2328; color: #FFFFFF;">Завершено</span>
+<code style="font-size: 12px; color: #57606A; font-family: ui-monospace, monospace">COMPLETED</code>
+</div>
+<div style="padding: 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; line-height: 1.4">Дело закрыто и перешло в архив. Клиенту предлагается оставить отзыв.</span>
+
+</div>
+
+<div style="padding: 10px 12px 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; align-items: flex-start; gap: 6px">
+<span style="display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #EEF1F4; color: #3D444D;">Отменено</span>
+<code style="font-size: 12px; color: #57606A; font-family: ui-monospace, monospace">CANCELLED</code>
+</div>
+<div style="padding: 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; line-height: 1.4">Клиент отклонил привязку или юрист отменил черновик.</span>
+
+</div>
+
+</div>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #D0D7DE; border-radius: 12px; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 700">Этап дела</h2>
+<div style="display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: 0; border-top: 1px solid #D0D7DE">
+
+<div style="padding: 10px 12px 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; align-items: flex-start; gap: 6px">
+<span style="display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #FFFFFF; color: #3D444D; box-shadow: inset 0 0 0 1px #8C959F;">Впереди</span>
+<code style="font-size: 12px; color: #57606A; font-family: ui-monospace, monospace">PENDING</code>
+</div>
+<div style="padding: 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; line-height: 1.4">Этап ещё не начался.</span>
+
+</div>
+
+<div style="padding: 10px 12px 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; align-items: flex-start; gap: 6px">
+<span style="display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #F7E9ED; color: #6E1530;">Сейчас</span>
+<code style="font-size: 12px; color: #57606A; font-family: ui-monospace, monospace">ACTIVE</code>
+</div>
+<div style="padding: 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; line-height: 1.4">Текущий этап. Под ним — пояснение «что делать» и плановый срок.</span>
+
+<span style="font-size: 13px; color: #57606A; line-height: 1.4">Одновременно активен только один этап</span>
+
+</div>
+
+<div style="padding: 10px 12px 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; align-items: flex-start; gap: 6px">
+<span style="display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #1F2328; color: #FFFFFF;">Готово</span>
+<code style="font-size: 12px; color: #57606A; font-family: ui-monospace, monospace">DONE</code>
+</div>
+<div style="padding: 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; line-height: 1.4">Этап завершён, показывается дата окончания.</span>
+
+</div>
+
+<div style="padding: 10px 12px 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; align-items: flex-start; gap: 6px">
+<span style="display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #EEF1F4; color: #3D444D;">Не требуется</span>
+<code style="font-size: 12px; color: #57606A; font-family: ui-monospace, monospace">SKIPPED</code>
+</div>
+<div style="padding: 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; line-height: 1.4">Этап пропущен — например, «Регистрация прав», если нет недвижимости.</span>
+
+</div>
+
+</div>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #D0D7DE; border-radius: 12px; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 700">Документ</h2>
+<div style="display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: 0; border-top: 1px solid #D0D7DE">
+
+<div style="padding: 10px 12px 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; align-items: flex-start; gap: 6px">
+<span style="display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #EEF1F4; color: #3D444D;">Проверяем файл</span>
+<code style="font-size: 12px; color: #57606A; font-family: ui-monospace, monospace">SCANNING</code>
+</div>
+<div style="padding: 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; line-height: 1.4">Антивирусная проверка, обычно несколько секунд. Скачать пока нельзя.</span>
+
+</div>
+
+<div style="padding: 10px 12px 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; align-items: flex-start; gap: 6px">
+<span style="display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #FFF1E0; color: #8A4600;">На проверке у юриста</span>
+<code style="font-size: 12px; color: #57606A; font-family: ui-monospace, monospace">PENDING_REVIEW</code>
+</div>
+<div style="padding: 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; line-height: 1.4">Клиент загрузил документ, юрист ещё не посмотрел.</span>
+
+<span style="font-size: 13px; color: #57606A; line-height: 1.4">Клиент может удалить свой документ, пока он в этом статусе</span>
+
+</div>
+
+<div style="padding: 10px 12px 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; align-items: flex-start; gap: 6px">
+<span style="display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #F7E9ED; color: #6E1530;">Принят</span>
+<code style="font-size: 12px; color: #57606A; font-family: ui-monospace, monospace">ACCEPTED</code>
+</div>
+<div style="padding: 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; line-height: 1.4">Документ стал частью дела.</span>
+
+</div>
+
+<div style="padding: 10px 12px 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; align-items: flex-start; gap: 6px">
+<span style="display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #FFFFFF; color: #A1261B; box-shadow: inset 0 0 0 2px #A1261B;">Нужно заменить</span>
+<code style="font-size: 12px; color: #57606A; font-family: ui-monospace, monospace">REJECTED</code>
+</div>
+<div style="padding: 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; line-height: 1.4">Юрист отклонил документ. Рядом — его комментарий и кнопка «Загрузить новую версию».</span>
+
+</div>
+
+<div style="padding: 10px 12px 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; align-items: flex-start; gap: 6px">
+<span style="display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #FFFFFF; color: #A1261B; box-shadow: inset 0 0 0 2px #A1261B;">Файл заблокирован</span>
+<code style="font-size: 12px; color: #57606A; font-family: ui-monospace, monospace">INFECTED</code>
+</div>
+<div style="padding: 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; line-height: 1.4">Файл не прошёл проверку безопасности и недоступен. Загрузите другой файл.</span>
+
+</div>
+
+</div>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #D0D7DE; border-radius: 12px; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 700">Проверка юриста / конторы</h2>
+<div style="display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: 0; border-top: 1px solid #D0D7DE">
+
+<div style="padding: 10px 12px 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; align-items: flex-start; gap: 6px">
+<span style="display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #FFF1E0; color: #8A4600;">На проверке</span>
+<code style="font-size: 12px; color: #57606A; font-family: ui-monospace, monospace">PENDING</code>
+</div>
+<div style="padding: 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; line-height: 1.4">Администратор сверяет документы с реестрами. В каталоге не видно, дела создавать нельзя.</span>
+
+<span style="font-size: 13px; color: #57606A; line-height: 1.4">Срок проверки — до 2 рабочих дней</span>
+
+</div>
+
+<div style="padding: 10px 12px 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; align-items: flex-start; gap: 6px">
+<span style="display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #F7E9ED; color: #6E1530;">Лицензия проверена</span>
+<code style="font-size: 12px; color: #57606A; font-family: ui-monospace, monospace">APPROVED</code>
+</div>
+<div style="padding: 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; line-height: 1.4">Карточка в каталоге с бейджем «Лицензия проверена · Адвокат / Юридические услуги».</span>
+
+</div>
+
+<div style="padding: 10px 12px 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; align-items: flex-start; gap: 6px">
+<span style="display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #FFFFFF; color: #A1261B; box-shadow: inset 0 0 0 2px #A1261B;">Отклонено</span>
+<code style="font-size: 12px; color: #57606A; font-family: ui-monospace, monospace">REJECTED</code>
+</div>
+<div style="padding: 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; line-height: 1.4">Указана причина. Исправьте данные и отправьте заявку снова.</span>
+
+</div>
+
+<div style="padding: 10px 12px 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; align-items: flex-start; gap: 6px">
+<span style="display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #EEF1F4; color: #3D444D;">Приостановлено</span>
+<code style="font-size: 12px; color: #57606A; font-family: ui-monospace, monospace">SUSPENDED</code>
+</div>
+<div style="padding: 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; line-height: 1.4">Лицензия недействительна или истекла. Карточка скрыта, новые дела недоступны.</span>
+
+</div>
+
+</div>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #D0D7DE; border-radius: 12px; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 700">Привязка клиента к делу</h2>
+<div style="display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: 0; border-top: 1px solid #D0D7DE">
+
+<div style="padding: 10px 12px 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; align-items: flex-start; gap: 6px">
+<span style="display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #FFF1E0; color: #8A4600;">Ждём подтверждения</span>
+<code style="font-size: 12px; color: #57606A; font-family: ui-monospace, monospace">PENDING</code>
+</div>
+<div style="padding: 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; line-height: 1.4">Запрос отправлен клиенту по коду или email.</span>
+
+</div>
+
+<div style="padding: 10px 12px 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; align-items: flex-start; gap: 6px">
+<span style="display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #F7E9ED; color: #6E1530;">Клиент подтвердил</span>
+<code style="font-size: 12px; color: #57606A; font-family: ui-monospace, monospace">ACCEPTED</code>
+</div>
+<div style="padding: 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; line-height: 1.4">Клиент видит дело, открыт чат.</span>
+
+</div>
+
+<div style="padding: 10px 12px 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; align-items: flex-start; gap: 6px">
+<span style="display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #EEF1F4; color: #3D444D;">Клиент отклонил</span>
+<code style="font-size: 12px; color: #57606A; font-family: ui-monospace, monospace">DECLINED</code>
+</div>
+<div style="padding: 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; line-height: 1.4">Дело переходит в «Отменено».</span>
+
+</div>
+
+<div style="padding: 10px 12px 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; align-items: flex-start; gap: 6px">
+<span style="display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #EEF1F4; color: #3D444D;">Приглашение истекло</span>
+<code style="font-size: 12px; color: #57606A; font-family: ui-monospace, monospace">EXPIRED</code>
+</div>
+<div style="padding: 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; line-height: 1.4">Незарегистрированный клиент не зарегистрировался за 72 часа. Можно отправить снова.</span>
+
+</div>
+
+</div>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #D0D7DE; border-radius: 12px; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 700">Чат</h2>
+<div style="display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: 0; border-top: 1px solid #D0D7DE">
+
+<div style="padding: 10px 12px 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; align-items: flex-start; gap: 6px">
+<span style="display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #F7E9ED; color: #6E1530;">Активный</span>
+<code style="font-size: 12px; color: #57606A; font-family: ui-monospace, monospace">ACTIVE</code>
+</div>
+<div style="padding: 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; line-height: 1.4">Участники переписываются.</span>
+
+</div>
+
+<div style="padding: 10px 12px 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; align-items: flex-start; gap: 6px">
+<span style="display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #EEF1F4; color: #3D444D;">Только чтение</span>
+<code style="font-size: 12px; color: #57606A; font-family: ui-monospace, monospace">FROZEN</code>
+</div>
+<div style="padding: 10px 0; border-bottom: 1px solid #E6EAEF; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; line-height: 1.4">Дело передали другому юристу. История доступна клиенту, конторе и новому юристу.</span>
+
+<span style="font-size: 13px; color: #57606A; line-height: 1.4">Плашка в чате: «Дело передано другому юристу. Переписка сохранена»</span>
+
+</div>
+
+</div>
+</section>
+
+</div>
+</div>
+</body></html>

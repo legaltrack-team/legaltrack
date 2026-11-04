@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Админка — верификация</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"><style>
+body{margin:0}
+a{color:#8C1D3A}a:hover{color:#6E1530}
+
+body{font-family:Inter,system-ui,sans-serif}</style></head><body>
+
+<div style="min-height: 980px; background: #F6F8FA; font-family: Inter, system-ui, sans-serif; color: #1F2328">
+<header style="background: #1F2328; color: #FFFFFF">
+<div style="max-width: 1240px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px">
+<span style="font-size: 18px; font-weight: 700">LegalTrack · Админ</span>
+<nav aria-label="Разделы админки" style="display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 auto">
+<a href="#" aria-current="page" style="padding: 8px 12px; border-radius: 6px; background: #3D444D; color: #FFFFFF; font-weight: 600; text-decoration: none">Верификация · 4</a>
+<a href="#" style="padding: 8px 12px; border-radius: 6px; color: #E6EAEF; text-decoration: none">Перепроверки</a>
+<a href="#" style="padding: 8px 12px; border-radius: 6px; color: #E6EAEF; text-decoration: none">Шаблоны</a>
+<a href="#" style="padding: 8px 12px; border-radius: 6px; color: #E6EAEF; text-decoration: none">Отзывы</a>
+<a href="#" style="padding: 8px 12px; border-radius: 6px; color: #E6EAEF; text-decoration: none">Пользователи</a>
+<a href="#" style="padding: 8px 12px; border-radius: 6px; color: #E6EAEF; text-decoration: none">Справочники</a>
+<a href="#" style="padding: 8px 12px; border-radius: 6px; color: #E6EAEF; text-decoration: none">Аудит</a>
+</nav>
+</div>
+</header>
+<main style="max-width: 1240px; margin: 0 auto; padding: 20px 24px 40px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+<section aria-label="Очередь заявок" style="flex: 1 1 340px; max-width: 420px; background: #FFFFFF; border: 1px solid #D0D7DE; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden">
+<div style="padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; border-bottom: 1px solid #E6EAEF">
+<h1 style="margin: 0; font-size: 20px; font-weight: 700">Заявки на проверку</h1>
+<div style="display: flex; gap: 8px">
+<label style="flex: 1; display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #57606A">Заявитель
+<select style="height: 40px; padding: 0 8px; border: 1px solid #8C959F; border-radius: 8px; font: inherit; font-size: 14px; background: #FFFFFF; color: #1F2328"><option>Все</option><option>Частный юрист</option><option>Контора</option><option>Работник конторы</option></select>
+</label>
+<label style="flex: 1; display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #57606A">Статус
+<select style="height: 40px; padding: 0 8px; border: 1px solid #8C959F; border-radius: 8px; font: inherit; font-size: 14px; background: #FFFFFF; color: #1F2328"><option>На проверке</option><option>Отклонено</option><option>Приостановлено</option></select>
+</label>
+</div>
+</div>
+
+<a href="#" aria-current="page" style="display: flex; flex-direction: column; gap: 4px; padding: 12px 18px; border-bottom: 1px solid #E6EAEF; text-decoration: none; background: #FBF3F5; box-shadow: inset 3px 0 0 #8C1D3A;">
+<div style="display: flex; justify-content: space-between; gap: 8px">
+<span style="font-size: 14px; font-weight: 600; color: #1F2328">[Название конторы]</span>
+<span style="font-size: 12px; color: #57606A; font-weight: 600">1 день</span>
+</div>
+<span style="font-size: 13px; color: #57606A">Контора · Лицензия на юруслуги</span>
+</a>
+
+<a href="#" aria-current="false" style="display: flex; flex-direction: column; gap: 4px; padding: 12px 18px; border-bottom: 1px solid #E6EAEF; text-decoration: none; ">
+<div style="display: flex; justify-content: space-between; gap: 8px">
+<span style="font-size: 14px; font-weight: 600; color: #1F2328">[ФИО]</span>
+<span style="font-size: 12px; color: #8A4600; font-weight: 600">2 дня</span>
+</div>
+<span style="font-size: 13px; color: #57606A">Частный юрист · Адвокатская лицензия</span>
+</a>
+
+<a href="#" aria-current="false" style="display: flex; flex-direction: column; gap: 4px; padding: 12px 18px; border-bottom: 1px solid #E6EAEF; text-decoration: none; ">
+<div style="display: flex; justify-content: space-between; gap: 8px">
+<span style="font-size: 14px; font-weight: 600; color: #1F2328">[ФИО]</span>
+<span style="font-size: 12px; color: #57606A; font-weight: 600">5 часов</span>
+</div>
+<span style="font-size: 13px; color: #57606A">Работник конторы · Свидетельство об аттестации</span>
+</a>
+
+<a href="#" aria-current="false" style="display: flex; flex-direction: column; gap: 4px; padding: 12px 18px; border-bottom: 1px solid #E6EAEF; text-decoration: none; ">
+<div style="display: flex; justify-content: space-between; gap: 8px">
+<span style="font-size: 14px; font-weight: 600; color: #1F2328">[ФИО]</span>
+<span style="font-size: 12px; color: #57606A; font-weight: 600">3 часа</span>
+</div>
+<span style="font-size: 13px; color: #57606A">Частный юрист · Лицензия ИП + свидетельство</span>
+</a>
+
+</section>
+<section aria-label="Карточка заявки" style="flex: 999 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid #D0D7DE; border-radius: 12px; padding: 20px 22px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; align-items: flex-start">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 700">[Название конторы]</h2>
+<span style="font-size: 13px; color: #57606A">Контора · подана [дата] · ждёт 1 день из 2</span>
+</div>
+<span style="padding: 4px 12px; border-radius: 999px; background: #FFF1E0; color: #8A4600; font-size: 13px; font-weight: 600">На проверке</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 18px">
+<dl style="flex: 1 1 300px; margin: 0; display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px 12px; font-size: 14px">
+<dt style="color: #57606A">УНП</dt><dd style="margin: 0; font-family: ui-monospace, monospace">[000000000]</dd>
+<dt style="color: #57606A">Документ</dt><dd style="margin: 0">Лицензия на юридические услуги</dd>
+<dt style="color: #57606A">Номер в ЕРЛ</dt><dd style="margin: 0; font-family: ui-monospace, monospace">[00000000000000]</dd>
+<dt style="color: #57606A">Номер по документу</dt><dd style="margin: 0; font-family: ui-monospace, monospace">[00000/00]</dd>
+<dt style="color: #57606A">Кем выдан</dt><dd style="margin: 0">Министерство юстиции</dd>
+<dt style="color: #57606A">Контактное лицо</dt><dd style="margin: 0">[ФИО] · [email]</dd>
+</dl>
+<figure style="flex: 1 1 220px; margin: 0; display: flex; flex-direction: column; gap: 6px">
+<div role="img" aria-label="Скан лицензии" style="height: 200px; border-radius: 8px; background: #EEF1F4; border: 1px dashed #8C959F; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #57606A">Скан документа</div>
+<figcaption style="font-size: 12px"><a href="#">Открыть в полном размере</a></figcaption>
+</figure>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; background: #F6F8FA; border-radius: 10px">
+<h3 style="margin: 0; font-size: 15px; font-weight: 700">Сверить с реестрами</h3>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button type="button" style="height: 44px; padding: 0 14px; border: 1px solid #8C1D3A; background: #FFFFFF; color: #6E1530; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Открыть ЕГР · скопировать УНП</button>
+<button type="button" style="height: 44px; padding: 0 14px; border: 1px solid #8C1D3A; background: #FFFFFF; color: #6E1530; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Открыть ЕРЛ · скопировать номер</button>
+</div>
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+<legend style="font-size: 13px; color: #57606A; margin-bottom: 6px">Отметьте, что проверили</legend>
+<label style="display: flex; gap: 10px; align-items: center; font-size: 14px"><input type="checkbox" style="width: 18px; height: 18px"> В ЕГР субъект действует</label>
+<label style="display: flex; gap: 10px; align-items: center; font-size: 14px"><input type="checkbox" style="width: 18px; height: 18px"> Статус лицензии — «Действующая»</label>
+<label style="display: flex; gap: 10px; align-items: center; font-size: 14px"><input type="checkbox" style="width: 18px; height: 18px"> Вид деятельности — «Оказание юридических услуг»</label>
+<label style="display: flex; gap: 10px; align-items: center; font-size: 14px"><input type="checkbox" style="width: 18px; height: 18px"> Лицензиат совпадает с заявителем</label>
+</fieldset>
+</div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Причина (обязательна при отклонении и приостановке)
+<textarea rows="2" placeholder="Например: лицензия в ЕРЛ прекращена" style="font: inherit; font-size: 14px; font-weight: 400; padding: 10px 12px; border: 1px solid #8C959F; border-radius: 8px; resize: vertical; color: #1F2328"></textarea>
+</label>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button type="button" style="height: 44px; padding: 0 20px; border: 0; background: #8C1D3A; color: #FFFFFF; border-radius: 8px; font: inherit; font-weight: 600; cursor: pointer">Одобрить</button>
+<button type="button" style="height: 44px; padding: 0 20px; border: 1px solid #A1261B; background: #FFFFFF; color: #A1261B; border-radius: 8px; font: inherit; font-weight: 600; cursor: pointer">Отклонить</button>
+<button type="button" style="height: 44px; padding: 0 20px; border: 1px solid #D0D7DE; background: #FFFFFF; color: #1F2328; border-radius: 8px; font: inherit; cursor: pointer">Приостановить</button>
+</div>
+<p style="margin: 0; font-size: 12px; color: #57606A">Решение и причина записываются в аудит и отправляются заявителю на email.</p>
+</section>
+</main>
+</div>
+</body></html>

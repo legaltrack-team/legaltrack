@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Чат — клиент</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"><style>
+body{margin:0}
+a{color:#8C1D3A}a:hover{color:#6E1530}
+
+body{font-family:Inter,system-ui,sans-serif}</style></head><body>
+
+<div style="min-height: 980px; background: #F6F8FA; font-family: Inter, system-ui, sans-serif; color: #1F2328; display: flex; flex-direction: column">
+<header style="background: #FFFFFF; border-bottom: 1px solid #D0D7DE">
+<div style="max-width: 1240px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px">
+<a href="#" style="font-size: 20px; font-weight: 700; color: #1F2328; text-decoration: none">LegalTrack</a>
+<nav aria-label="Основная навигация" style="display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 auto">
+<a href="Catalog.html" style="padding: 8px 12px; border-radius: 6px; color: #1F2328; text-decoration: none">Юристы</a>
+<a href="ClientCases.html" style="padding: 8px 12px; border-radius: 6px; color: #1F2328; text-decoration: none">Дела</a>
+<a href="#" aria-current="page" style="padding: 8px 12px; border-radius: 6px; background: #F7E9ED; color: #6E1530; font-weight: 600; text-decoration: none">Чат</a>
+<a href="#" style="padding: 8px 12px; border-radius: 6px; color: #1F2328; text-decoration: none">Профиль</a>
+</nav>
+</div>
+</header>
+<main style="flex: 1; width: 100%; max-width: 1240px; margin: 0 auto; padding: 20px 24px 24px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch">
+<aside aria-label="Список чатов" style="flex: 1 1 280px; max-width: 360px; background: #FFFFFF; border: 1px solid #D0D7DE; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden">
+<h1 style="margin: 0; padding: 16px 18px; font-size: 20px; font-weight: 700; border-bottom: 1px solid #E6EAEF">Чаты</h1>
+
+<a href="#" aria-current="page" style="display: flex; flex-direction: column; gap: 4px; padding: 12px 18px; border-bottom: 1px solid #E6EAEF; text-decoration: none; background: #FBF3F5; box-shadow: inset 3px 0 0 #8C1D3A;">
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline">
+<span style="font-size: 14px; font-weight: 600; color: #1F2328">Наследство: [кратко]</span>
+<span style="font-size: 12px; color: #57606A">[время]</span>
+</div>
+<span style="font-size: 13px; color: #57606A">Юрист: [ФИО]</span>
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: center">
+<span style="font-size: 13px; color: #3D444D; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">[Последнее сообщение]</span>
+<span style="min-width: 20px; padding: 0 6px; border-radius: 999px; background: #8C1D3A; color: #FFFFFF; font-size: 12px; text-align: center; flex: none">2</span>
+
+</div>
+</a>
+
+<a href="#" aria-current="false" style="display: flex; flex-direction: column; gap: 4px; padding: 12px 18px; border-bottom: 1px solid #E6EAEF; text-decoration: none; ">
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline">
+<span style="font-size: 14px; font-weight: 600; color: #1F2328">Алименты: [кратко]</span>
+<span style="font-size: 12px; color: #57606A">[время]</span>
+</div>
+<span style="font-size: 13px; color: #57606A">Юрист: [ФИО]</span>
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: center">
+<span style="font-size: 13px; color: #3D444D; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">[Последнее сообщение]</span>
+
+
+</div>
+</a>
+
+<a href="#" aria-current="false" style="display: flex; flex-direction: column; gap: 4px; padding: 12px 18px; border-bottom: 1px solid #E6EAEF; text-decoration: none; ">
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline">
+<span style="font-size: 14px; font-weight: 600; color: #1F2328">Алименты: [кратко]</span>
+<span style="font-size: 12px; color: #57606A">[время]</span>
+</div>
+<span style="font-size: 13px; color: #57606A">Юрист: [ФИО] (бывший сотрудник)</span>
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: center">
+<span style="font-size: 13px; color: #3D444D; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Дело передано другому юристу</span>
+
+<span style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: #EEF1F4; color: #3D444D; font-size: 12px; font-weight: 600; flex: none">
+<svg width="12" height="12" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Только чтение</span>
+</div>
+</a>
+
+<a href="#" aria-current="false" style="display: flex; flex-direction: column; gap: 4px; padding: 12px 18px; border-bottom: 1px solid #E6EAEF; text-decoration: none; ">
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline">
+<span style="font-size: 14px; font-weight: 600; color: #1F2328">[Название конторы]</span>
+<span style="font-size: 12px; color: #57606A">[время]</span>
+</div>
+<span style="font-size: 13px; color: #57606A">Чат с конторой</span>
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: center">
+<span style="font-size: 13px; color: #3D444D; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">[Последнее сообщение]</span>
+
+
+</div>
+</a>
+
+</aside>
+<section aria-label="Переписка" style="flex: 999 1 560px; min-width: 0; min-height: 820px; background: #FFFFFF; border: 1px solid #D0D7DE; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden">
+<div style="padding: 14px 18px; border-bottom: 1px solid #E6EAEF; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h2 style="margin: 0; font-size: 17px; font-weight: 700">Наследство: [кратко]</h2>
+<span style="font-size: 13px; color: #57606A">Юрист: [ФИО] · в сети</span>
+</div>
+<a href="ClientCases.html" style="font-size: 14px; font-weight: 600; text-decoration: none">Открыть дело</a>
+</div>
+<div style="flex: 1; padding: 18px; display: flex; flex-direction: column; gap: 12px; background: #FAFBFC">
+<span style="align-self: center; font-size: 12px; color: #57606A; background: #EEF1F4; padding: 3px 10px; border-radius: 999px">[дата]</span>
+<span style="align-self: center; font-size: 13px; color: #3D444D; background: #FBF3F5; border: 1px solid #E3B8C4; padding: 8px 12px; border-radius: 8px">Этап изменён: «Сбор документов на имущество» — сейчас</span>
+
+<div style="display: flex; justify-content: flex-start">
+<div style="max-width: 70%; background: #FFFFFF; border: 1px solid #D0D7DE; border-radius: 12px 12px 12px 4px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; line-height: 1.5">[Сообщение юриста: что нужно подготовить к следующему этапу]</span>
+<span style="font-size: 11px; color: #57606A; align-self: flex-end">[время]</span>
+</div>
+</div>
+
+<div style="display: flex; justify-content: flex-end">
+<div style="max-width: 70%; background: #8C1D3A; color: #FFFFFF; border-radius: 12px 12px 4px 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; line-height: 1.5">[Вопрос клиента]</span>
+<span style="font-size: 11px; color: #F2D9E0; align-self: flex-end">[время] · прочитано</span>
+</div>
+</div>
+
+<div style="display: flex; justify-content: flex-start">
+<div style="max-width: 70%; background: #FFFFFF; border: 1px solid #D0D7DE; border-radius: 12px 12px 12px 4px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; line-height: 1.5">[Ответ юриста]</span>
+<span style="font-size: 11px; color: #57606A; align-self: flex-end">[время]</span>
+</div>
+</div>
+
+<div style="display: flex; justify-content: flex-end">
+<div style="max-width: 70%; background: #8C1D3A; color: #FFFFFF; border-radius: 12px 12px 4px 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; line-height: 1.5">[Сообщение клиента]</span>
+<span style="font-size: 11px; color: #F2D9E0; align-self: flex-end">[время] · доставлено</span>
+</div>
+</div>
+
+</div>
+<form style="border-top: 1px solid #E6EAEF; padding: 12px 18px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; gap: 8px; align-items: flex-end">
+<label style="flex: 1; display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #57606A">Сообщение
+<textarea rows="2" placeholder="Напишите юристу…" style="font: inherit; font-size: 14px; padding: 10px 12px; border: 1px solid #8C959F; border-radius: 8px; resize: none; color: #1F2328"></textarea>
+</label>
+<button type="button" style="height: 44px; padding: 0 18px; border: 0; background: #8C1D3A; color: #FFFFFF; border-radius: 8px; font: inherit; font-weight: 600; cursor: pointer">Отправить</button>
+</div>
+<span style="font-size: 12px; color: #57606A">Файлы прикладываются во вкладке «Документы» дела. Сообщения нельзя изменить или удалить.</span>
+</form>
+</section>
+</main>
+</div>
+</body></html>

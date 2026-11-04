@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Личный кабинет конторы</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"><style>
+body{margin:0}
+a{color:#8C1D3A}a:hover{color:#6E1530}
+
+body{font-family:Inter,system-ui,sans-serif}</style></head><body>
+
+<div style="min-height: 980px; background: #F6F8FA; font-family: Inter, system-ui, sans-serif; color: #1F2328">
+<header style="background: #FFFFFF; border-bottom: 1px solid #D0D7DE">
+<div style="max-width: 1240px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px">
+<a href="#" style="font-size: 20px; font-weight: 700; color: #1F2328; text-decoration: none">LegalTrack</a>
+<nav aria-label="Основная навигация" style="display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 auto">
+<a href="Catalog.html" style="padding: 8px 12px; border-radius: 6px; color: #1F2328; text-decoration: none">Юристы</a>
+<a href="#" style="padding: 8px 12px; border-radius: 6px; color: #1F2328; text-decoration: none">Дела</a>
+<a href="Chat.html" style="padding: 8px 12px; border-radius: 6px; color: #1F2328; text-decoration: none">Чат</a>
+<a href="#" style="padding: 8px 12px; border-radius: 6px; color: #1F2328; text-decoration: none">Клиенты <span style="display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 999px; background: #C26A00; color: #FFFFFF; font-size: 12px; text-align: center">3</span></a>
+<a href="#" aria-current="page" style="padding: 8px 12px; border-radius: 6px; background: #F7E9ED; color: #6E1530; font-weight: 600; text-decoration: none">Личный кабинет</a>
+</nav>
+</div>
+</header>
+<main style="max-width: 1240px; margin: 0 auto; padding: 24px 24px 40px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 700">[Название конторы]</h1>
+<span style="font-size: 13px; color: #57606A">УНП [000000000] · Лицензия проверена · Юридические услуги</span>
+</div>
+</div>
+<div role="tablist" aria-label="Разделы кабинета" style="display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid #D0D7DE">
+<button type="button" role="tab" aria-selected="false" style="height: 44px; padding: 0 14px; border: 0; background: transparent; font: inherit; color: #3D444D; cursor: pointer">Профиль конторы</button>
+<button type="button" role="tab" aria-selected="true" style="height: 44px; padding: 0 14px; border: 0; border-bottom: 2px solid #8C1D3A; background: transparent; font: inherit; font-weight: 600; color: #6E1530; cursor: pointer">Работники</button>
+<button type="button" role="tab" aria-selected="false" style="height: 44px; padding: 0 14px; border: 0; background: transparent; font: inherit; color: #3D444D; cursor: pointer">Статистика</button>
+<button type="button" role="tab" aria-selected="false" style="height: 44px; padding: 0 14px; border: 0; background: transparent; font: inherit; color: #3D444D; cursor: pointer">Шаблоны</button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px">
+
+<div style="background: #FFFFFF; border: 1px solid #D0D7DE; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 13px; color: #57606A">Активные дела</span>
+<span style="font-size: 24px; font-weight: 700">[N]</span>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #D0D7DE; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 13px; color: #57606A">Ожидают распределения</span>
+<span style="font-size: 24px; font-weight: 700">[N]</span>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #D0D7DE; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 13px; color: #57606A">Среднее ожидание, дней</span>
+<span style="font-size: 24px; font-weight: 700">[N]</span>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #D0D7DE; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 13px; color: #57606A">Рейтинг конторы</span>
+<span style="font-size: 24px; font-weight: 700">[N]</span>
+</div>
+
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+<section aria-label="Работники" style="flex: 999 1 600px; min-width: 0; background: #FFFFFF; border: 1px solid #D0D7DE; border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 700">Работники · 5</h2>
+<button type="button" style="height: 44px; padding: 0 16px; border: 0; background: #8C1D3A; color: #FFFFFF; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">+ Добавить работника</button>
+</div>
+<div style="overflow-x: auto">
+
+
+
+
+
+<table style="width: 100%; min-width: 640px; border-collapse: collapse; font-size: 14px">
+<thead>
+<tr style="text-align: left; color: #57606A; font-size: 12px">
+<th scope="col" style="padding: 8px 8px 8px 0; font-weight: 600; border-bottom: 1px solid #D0D7DE">Работник</th>
+<th scope="col" style="padding: 8px; font-weight: 600; border-bottom: 1px solid #D0D7DE">Проверка</th>
+<th scope="col" style="padding: 8px; font-weight: 600; border-bottom: 1px solid #D0D7DE">Активные</th>
+<th scope="col" style="padding: 8px; font-weight: 600; border-bottom: 1px solid #D0D7DE">Завершено</th>
+<th scope="col" style="padding: 8px; font-weight: 600; border-bottom: 1px solid #D0D7DE">Оценка</th>
+<th scope="col" style="padding: 8px 0 8px 8px; font-weight: 600; border-bottom: 1px solid #D0D7DE"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Действия</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="padding: 10px 8px 10px 0; border-bottom: 1px solid #E6EAEF"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">[ФИО работника]</span><span style="font-size: 12px; color: #57606A"></span></div></td>
+<td style="padding: 10px 8px; border-bottom: 1px solid #E6EAEF"><span></span></td>
+<td style="padding: 10px 8px; border-bottom: 1px solid #E6EAEF">[N]</td>
+<td style="padding: 10px 8px; border-bottom: 1px solid #E6EAEF">[N]</td>
+<td style="padding: 10px 8px; border-bottom: 1px solid #E6EAEF">★ [—]</td>
+<td style="padding: 10px 0 10px 8px; border-bottom: 1px solid #E6EAEF; white-space: nowrap; text-align: right">
+<button type="button" style="height: 36px; padding: 0 10px; border: 1px solid #D0D7DE; background: #FFFFFF; border-radius: 8px; font: inherit; font-size: 13px; cursor: pointer">Изменить</button>
+<button type="button" style="height: 36px; padding: 0 10px; border: 0; background: transparent; color: #A1261B; font: inherit; font-size: 13px; cursor: pointer">Уволить</button>
+</td>
+</tr>
+
+</tbody>
+</table>
+</div>
+<p style="margin: 0; font-size: 13px; color: #57606A">При увольнении активные дела работника вернутся в «Ожидают распределения», его чаты станут доступны только для чтения, аккаунт будет обезличен.</p>
+</section>
+<aside aria-label="Ожидают распределения" style="flex: 1 1 320px; max-width: 420px; background: #FFFFFF; border: 2px solid #E8B77A; border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 700">Ожидают распределения · 3</h2>
+
+<div style="border-top: 1px solid #E6EAEF; padding-top: 12px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; gap: 8px">
+<span style="font-size: 14px; font-weight: 600">Принятие наследства</span>
+<span style="font-size: 12px; color: #8A4600; font-weight: 600">Ждёт [N] дн.</span>
+</div>
+<span style="font-size: 13px; color: #57606A">Клиент: [ФИО] · создано [дата]</span>
+<div style="display: flex; gap: 8px">
+<label style="flex: 1; display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #57606A">Юрист
+<select style="height: 40px; padding: 0 8px; border: 1px solid #8C959F; border-radius: 8px; font: inherit; font-size: 14px; background: #FFFFFF; color: #1F2328"><option>Выберите юриста</option><option>[ФИО] · Наследственное</option></select>
+</label>
+<button type="button" style="align-self: flex-end; height: 40px; padding: 0 14px; border: 0; background: #8C1D3A; color: #FFFFFF; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Назначить</button>
+</div>
+</div>
+
+<div style="border-top: 1px solid #E6EAEF; padding-top: 12px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; gap: 8px">
+<span style="font-size: 14px; font-weight: 600">Банкротство</span>
+<span style="font-size: 12px; color: #8A4600; font-weight: 600">Ждёт [N] дн.</span>
+</div>
+<span style="font-size: 13px; color: #57606A">Клиент: [ФИО] · создано [дата]</span>
+<div style="display: flex; gap: 8px">
+<label style="flex: 1; display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #57606A">Юрист
+<select style="height: 40px; padding: 0 8px; border: 1px solid #8C959F; border-radius: 8px; font: inherit; font-size: 14px; background: #FFFFFF; color: #1F2328"><option>Выберите юриста</option><option>[ФИО] · Хозяйственное</option></select>
+</label>
+<button type="button" style="align-self: flex-end; height: 40px; padding: 0 14px; border: 0; background: #8C1D3A; color: #FFFFFF; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Назначить</button>
+</div>
+</div>
+
+<div style="border-top: 1px solid #E6EAEF; padding-top: 12px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; gap: 8px">
+<span style="font-size: 14px; font-weight: 600">Алименты</span>
+<span style="font-size: 12px; color: #8A4600; font-weight: 600">Ждёт [N] ч.</span>
+</div>
+<span style="font-size: 13px; color: #57606A">Клиент: [ФИО] · создано [дата]</span>
+<div style="display: flex; gap: 8px">
+<label style="flex: 1; display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #57606A">Юрист
+<select style="height: 40px; padding: 0 8px; border: 1px solid #8C959F; border-radius: 8px; font: inherit; font-size: 14px; background: #FFFFFF; color: #1F2328"><option>Выберите юриста</option><option>[ФИО] · Семейное</option></select>
+</label>
+<button type="button" style="align-self: flex-end; height: 40px; padding: 0 14px; border: 0; background: #8C1D3A; color: #FFFFFF; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Назначить</button>
+</div>
+</div>
+
+</aside>
+</div>
+</main>
+</div>
+</body></html>

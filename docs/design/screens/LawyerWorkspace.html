@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Рабочее пространство дела — юрист</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"><style>
+body{margin:0}
+a{color:#8C1D3A}a:hover{color:#6E1530}
+
+body{font-family:Inter,system-ui,sans-serif}</style></head><body>
+
+<div style="min-height: 980px; background: #F6F8FA; font-family: Inter, system-ui, sans-serif; color: #1F2328">
+<header style="background: #FFFFFF; border-bottom: 1px solid #D0D7DE">
+<div style="max-width: 1240px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px">
+<a href="#" style="font-size: 20px; font-weight: 700; color: #1F2328; text-decoration: none">LegalTrack</a>
+<nav aria-label="Основная навигация" style="display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 auto">
+<a href="Catalog.html" style="padding: 8px 12px; border-radius: 6px; color: #1F2328; text-decoration: none">Юристы</a>
+<a href="#" aria-current="page" style="padding: 8px 12px; border-radius: 6px; background: #F7E9ED; color: #6E1530; font-weight: 600; text-decoration: none">Дела</a>
+<a href="Chat.html" style="padding: 8px 12px; border-radius: 6px; color: #1F2328; text-decoration: none">Чат</a>
+<a href="#" style="padding: 8px 12px; border-radius: 6px; color: #1F2328; text-decoration: none">Клиенты</a>
+<a href="#" style="padding: 8px 12px; border-radius: 6px; color: #1F2328; text-decoration: none">Профиль</a>
+</nav>
+</div>
+</header>
+<main style="max-width: 1240px; margin: 0 auto; padding: 20px 24px 40px; display: flex; flex-direction: column; gap: 16px">
+<a href="#" style="font-size: 14px; font-weight: 500; text-decoration: none">← Все дела</a>
+<section style="background: #FFFFFF; border: 1px solid #D0D7DE; border-radius: 12px; padding: 18px 20px; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center">
+<div style="flex: 1 1 360px; display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 24px; font-weight: 700">Наследство: [кратко]</h1>
+<span style="font-size: 13px; color: #57606A">LT-2026-[000000] · Принятие наследства · Клиент: [ФИО] · Обновлено: [дата]</span>
+</div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #57606A">Статус дела
+<select style="height: 44px; min-width: 200px; padding: 0 10px; border: 1px solid #8C959F; border-radius: 8px; font: inherit; font-size: 15px; background: #FFFFFF; color: #1F2328">
+<option>В работе</option><option>Ждём ответа</option><option>Приостановлено</option><option>Завершено</option>
+</select>
+</label>
+<a href="Chat.html" style="height: 44px; padding: 0 16px; border: 1px solid #D0D7DE; border-radius: 8px; display: inline-flex; align-items: center; font-weight: 600; text-decoration: none; align-self: flex-end">Чат с клиентом</a>
+</section>
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+<section aria-label="Этапы" style="flex: 999 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid #D0D7DE; border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 700">Этапы · 4 из 8</h2>
+<button type="button" style="height: 40px; padding: 0 14px; border: 1px solid #D0D7DE; background: #FFFFFF; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">+ Добавить этап</button>
+</div>
+
+<div style="border-top: 1px solid #E6EAEF; padding: 8px 0; display: flex; flex-direction: column; gap: 8px;">
+<div style="display: flex; align-items: center; gap: 10px">
+<button type="button" aria-label="Перетащить этап" style="width: 32px; height: 32px; border: 0; background: transparent; cursor: grab; color: #8C959F; flex: none">⋮⋮</button>
+<span style="width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex: none; background: #1F2328; color: #FFFFFF;">✓</span>
+<span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 600">Консультация и сбор документов</span>
+<span style="font-size: 12px; color: #57606A">Готово · [дата]</span>
+
+<button type="button" aria-label="Изменить этап" style="width: 36px; height: 36px; border: 0; background: transparent; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center">
+<svg width="16" height="16" viewbox="0 0 24 24" fill="none" stroke="#57606A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path></svg>
+</button>
+</div>
+
+</div>
+
+<div style="border-top: 1px solid #E6EAEF; padding: 8px 0; display: flex; flex-direction: column; gap: 8px;">
+<div style="display: flex; align-items: center; gap: 10px">
+<button type="button" aria-label="Перетащить этап" style="width: 32px; height: 32px; border: 0; background: transparent; cursor: grab; color: #8C959F; flex: none">⋮⋮</button>
+<span style="width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex: none; background: #1F2328; color: #FFFFFF;">✓</span>
+<span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 600">Подача заявления нотариусу</span>
+<span style="font-size: 12px; color: #57606A">Готово · [дата]</span>
+
+<button type="button" aria-label="Изменить этап" style="width: 36px; height: 36px; border: 0; background: transparent; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center">
+<svg width="16" height="16" viewbox="0 0 24 24" fill="none" stroke="#57606A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path></svg>
+</button>
+</div>
+
+</div>
+
+<div style="border-top: 1px solid #E6EAEF; padding: 8px 0; display: flex; flex-direction: column; gap: 8px;">
+<div style="display: flex; align-items: center; gap: 10px">
+<button type="button" aria-label="Перетащить этап" style="width: 32px; height: 32px; border: 0; background: transparent; cursor: grab; color: #8C959F; flex: none">⋮⋮</button>
+<span style="width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex: none; background: #1F2328; color: #FFFFFF;">✓</span>
+<span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 600">Открытие наследственного дела</span>
+<span style="font-size: 12px; color: #57606A">Готово · [дата]</span>
+
+<button type="button" aria-label="Изменить этап" style="width: 36px; height: 36px; border: 0; background: transparent; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center">
+<svg width="16" height="16" viewbox="0 0 24 24" fill="none" stroke="#57606A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path></svg>
+</button>
+</div>
+
+</div>
+
+<div style="border-top: 1px solid #E6EAEF; padding: 8px 0; display: flex; flex-direction: column; gap: 8px; background: #FBF3F5; border: 1px solid #E3B8C4; border-radius: 10px; padding: 10px;">
+<div style="display: flex; align-items: center; gap: 10px">
+<button type="button" aria-label="Перетащить этап" style="width: 32px; height: 32px; border: 0; background: transparent; cursor: grab; color: #8C959F; flex: none">⋮⋮</button>
+<span style="width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex: none; background: #8C1D3A; color: #FFFFFF;">4</span>
+<span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 600">Сбор документов на имущество</span>
+<span style="font-size: 12px; color: #57606A">Сейчас</span>
+
+<button type="button" aria-label="Изменить этап" style="width: 36px; height: 36px; border: 0; background: transparent; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center">
+<svg width="16" height="16" viewbox="0 0 24 24" fill="none" stroke="#57606A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path></svg>
+</button>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 4px 0 2px 42px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Пояснение для клиента — что сделать
+<textarea rows="3" style="font: inherit; font-size: 14px; font-weight: 400; line-height: 1.5; padding: 10px 12px; border: 1px solid #8C959F; border-radius: 8px; resize: vertical; color: #1F2328">Подготовьте свидетельство о смерти, документы о родстве и паспорт. Если есть документы на имущество — загрузите их во вкладку «Документы».</textarea>
+</label>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Плановый срок
+<input type="date" style="height: 40px; padding: 0 10px; border: 1px solid #8C959F; border-radius: 8px; font: inherit; font-size: 14px">
+</label>
+<button type="button" style="height: 40px; padding: 0 16px; border: 0; background: #8C1D3A; color: #FFFFFF; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Сохранить и уведомить клиента</button>
+</div>
+</div>
+
+</div>
+
+<div style="border-top: 1px solid #E6EAEF; padding: 8px 0; display: flex; flex-direction: column; gap: 8px;">
+<div style="display: flex; align-items: center; gap: 10px">
+<button type="button" aria-label="Перетащить этап" style="width: 32px; height: 32px; border: 0; background: transparent; cursor: grab; color: #8C959F; flex: none">⋮⋮</button>
+<span style="width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex: none; background: #FFFFFF; color: #57606A; box-shadow: inset 0 0 0 2px #8C959F;">5</span>
+<span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 600">Ожидание срока принятия наследства</span>
+<span style="font-size: 12px; color: #57606A">Впереди</span>
+
+<button type="button" style="height: 36px; padding: 0 12px; border: 1px solid #8C1D3A; color: #6E1530; background: #FFFFFF; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Сделать текущим</button>
+
+<button type="button" aria-label="Изменить этап" style="width: 36px; height: 36px; border: 0; background: transparent; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center">
+<svg width="16" height="16" viewbox="0 0 24 24" fill="none" stroke="#57606A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path></svg>
+</button>
+</div>
+
+</div>
+
+<div style="border-top: 1px solid #E6EAEF; padding: 8px 0; display: flex; flex-direction: column; gap: 8px;">
+<div style="display: flex; align-items: center; gap: 10px">
+<button type="button" aria-label="Перетащить этап" style="width: 32px; height: 32px; border: 0; background: transparent; cursor: grab; color: #8C959F; flex: none">⋮⋮</button>
+<span style="width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex: none; background: #FFFFFF; color: #57606A; box-shadow: inset 0 0 0 2px #8C959F;">6</span>
+<span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 600">Оценка имущества и госпошлина</span>
+<span style="font-size: 12px; color: #57606A">Впереди</span>
+
+<button type="button" style="height: 36px; padding: 0 12px; border: 1px solid #8C1D3A; color: #6E1530; background: #FFFFFF; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Сделать текущим</button>
+
+<button type="button" aria-label="Изменить этап" style="width: 36px; height: 36px; border: 0; background: transparent; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center">
+<svg width="16" height="16" viewbox="0 0 24 24" fill="none" stroke="#57606A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path></svg>
+</button>
+</div>
+
+</div>
+
+<div style="border-top: 1px solid #E6EAEF; padding: 8px 0; display: flex; flex-direction: column; gap: 8px;">
+<div style="display: flex; align-items: center; gap: 10px">
+<button type="button" aria-label="Перетащить этап" style="width: 32px; height: 32px; border: 0; background: transparent; cursor: grab; color: #8C959F; flex: none">⋮⋮</button>
+<span style="width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex: none; background: #FFFFFF; color: #57606A; box-shadow: inset 0 0 0 2px #8C959F;">7</span>
+<span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 600">Получение свидетельства о праве на наследство</span>
+<span style="font-size: 12px; color: #57606A">Впереди</span>
+
+<button type="button" style="height: 36px; padding: 0 12px; border: 1px solid #8C1D3A; color: #6E1530; background: #FFFFFF; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Сделать текущим</button>
+
+<button type="button" aria-label="Изменить этап" style="width: 36px; height: 36px; border: 0; background: transparent; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center">
+<svg width="16" height="16" viewbox="0 0 24 24" fill="none" stroke="#57606A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path></svg>
+</button>
+</div>
+
+</div>
+
+<div style="border-top: 1px solid #E6EAEF; padding: 8px 0; display: flex; flex-direction: column; gap: 8px;">
+<div style="display: flex; align-items: center; gap: 10px">
+<button type="button" aria-label="Перетащить этап" style="width: 32px; height: 32px; border: 0; background: transparent; cursor: grab; color: #8C959F; flex: none">⋮⋮</button>
+<span style="width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex: none; background: #FFFFFF; color: #57606A; box-shadow: inset 0 0 0 2px #8C959F;">8</span>
+<span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 600">Регистрация прав на недвижимость</span>
+<span style="font-size: 12px; color: #57606A">Впереди</span>
+
+<button type="button" style="height: 36px; padding: 0 12px; border: 1px solid #8C1D3A; color: #6E1530; background: #FFFFFF; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Сделать текущим</button>
+
+<button type="button" aria-label="Изменить этап" style="width: 36px; height: 36px; border: 0; background: transparent; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center">
+<svg width="16" height="16" viewbox="0 0 24 24" fill="none" stroke="#57606A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path></svg>
+</button>
+</div>
+
+</div>
+
+</section>
+<aside style="flex: 1 1 320px; max-width: 420px; display: flex; flex-direction: column; gap: 16px">
+<section aria-label="Документы" style="background: #FFFFFF; border: 1px solid #D0D7DE; border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<h2 style="margin: 0; font-size: 18px; font-weight: 700">Документы</h2>
+<button type="button" style="height: 40px; padding: 0 14px; border: 1px solid #D0D7DE; background: #FFFFFF; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Загрузить</button>
+</div>
+<h3 style="margin: 4px 0 0; font-size: 13px; font-weight: 700; color: #8A4600">На проверке · 1</h3>
+<div style="border: 2px solid #E8B77A; background: #FFF8EF; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<a href="#" style="font-size: 14px; font-weight: 600">[свидетельство_о_рождении].pdf</a>
+<span style="font-size: 12px; color: #57606A">Загрузил клиент · [дата] · [размер]</span>
+</div>
+<div style="display: flex; gap: 8px">
+<button type="button" style="flex: 1; height: 40px; border: 0; background: #8C1D3A; color: #FFFFFF; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Принять</button>
+<button type="button" style="flex: 1; height: 40px; border: 1px solid #C9A06B; background: #FFFFFF; border-radius: 8px; font: inherit; font-size: 14px; cursor: pointer">Отклонить…</button>
+</div>
+</div>
+<h3 style="margin: 4px 0 0; font-size: 13px; font-weight: 700; color: #57606A">В деле · 3</h3>
+
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: center; border-top: 1px solid #E6EAEF; padding-top: 10px">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<a href="#" style="font-size: 14px; font-weight: 500">[паспорт_клиента].pdf</a>
+<span style="font-size: 12px; color: #57606A">Клиент · [дата]</span>
+</div>
+<span style="padding: 2px 8px; border-radius: 999px; background: #F7E9ED; color: #6E1530; font-size: 12px; font-weight: 600; flex: none">Принят</span>
+</div>
+
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: center; border-top: 1px solid #E6EAEF; padding-top: 10px">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<a href="#" style="font-size: 14px; font-weight: 500">[заявление_нотариусу].docx</a>
+<span style="font-size: 12px; color: #57606A">Вы · [дата]</span>
+</div>
+<span style="padding: 2px 8px; border-radius: 999px; background: #F7E9ED; color: #6E1530; font-size: 12px; font-weight: 600; flex: none">Принят</span>
+</div>
+
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: center; border-top: 1px solid #E6EAEF; padding-top: 10px">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<a href="#" style="font-size: 14px; font-weight: 500">[свидетельство_о_смерти].jpg</a>
+<span style="font-size: 12px; color: #57606A">Клиент · [дата]</span>
+</div>
+<span style="padding: 2px 8px; border-radius: 999px; background: #F7E9ED; color: #6E1530; font-size: 12px; font-weight: 600; flex: none">Принят</span>
+</div>
+
+</section>
+<section aria-label="Клиент" style="background: #FFFFFF; border: 1px solid #D0D7DE; border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 700">Клиент</h2>
+<span style="font-size: 14px">[ФИО клиента]</span>
+<span style="font-size: 14px; color: #57606A">[телефон] · [email]</span>
+<span style="align-self: flex-start; padding: 3px 10px; border-radius: 999px; background: #F7E9ED; color: #6E1530; font-size: 12px; font-weight: 600">Клиент подтвердил привязку</span>
+</section>
+</aside>
+</div>
+</main>
+</div>
+</body></html>
