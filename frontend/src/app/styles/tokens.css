@@ -1,7 +1,43 @@
 @theme {
-  --color-primary: #1e40af;    /* Темно-синий (для кнопок и ссылок) */
-  --color-secondary: #475569;  /* Серый (для текста) */
-  --color-background: #f8fafc; /* Светло-серый (фон) */
-  --color-danger: #dc2626;     /* Красный (для ошибок) */
-  --color-success: #16a34a;    /* Зеленый (для успеха) */
+  /* Бордовый — основной цвет кнопок, ссылок, активного состояния */
+  --color-primary: #8c1d3a;
+  --color-primary-hover: #6e1530;
+  --color-primary-soft: #f7e9ed;
+  --color-primary-subtle: #fbf3f5;
+  --color-primary-border: #e3b8c4;
+  --color-primary-on: #f2d9e0;
+
+  /* Текст */
+  --color-ink: #1f2328;
+  --color-ink-secondary: #3d444d;
+  --color-muted: #57606a;
+
+  /* Обводки и разделители. В документе это border, в классах — line,
+     чтобы не путать с CSS-свойством border */
+  --color-line: #d0d7de;
+  --color-line-strong: #8c959f;
+  --color-line-divider: #e6eaef;
+
+  /* Фоны */
+  --color-surface: #ffffff;
+  --color-surface-muted: #eef1f4;
+  --color-surface-page: #f6f8fa;
+
+  /* Ожидание */
+  --color-warning-text: #8a4600;
+  --color-warning-soft: #fff1e0;
+  --color-warning-border: #e8b77a;
+  --color-warning-strong: #c26a00;
+
+  /* Ошибка и опасные кнопки */
+  --color-danger: #a1261b;
+
+  /* Шрифт по умолчанию */
+  --font-sans: Inter, system-ui, sans-serif;
+
+  /* Скругления: кнопки и поля 8px, карточки 12px, модалка 16px */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
 }
