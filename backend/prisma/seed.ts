@@ -14,10 +14,15 @@ async function main() {
   const adminEmail = process.env.ADMIN_EMAIL || 'admin@legaltrack.local';
 
   const admin = await prisma.user.upsert({
-    where: { email: adminEmail },
+    where: { email: adminEmail.toLowerCase() },
     update: {},
     create: {
-      email: adminEmail,
+      email: adminEmail.toLowerCase(),
+      role: 'ADMIN',
+      fullName: 'Администратор',
+      emailVerifiedAt: new Date(),
+      // TODO(S1-auth): настоящий Argon2id-хеш и TOTP из env; до тех пор войти нельзя
+      passwordHash: process.env.ADMIN_PASSWORD_HASH ?? null,
     },
   });
 
