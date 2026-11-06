@@ -1,0 +1,8 @@
+export { default as LoginPage } from './ui/LoginPage.vue'
+export { default as RegisterClientPage } from './ui/RegisterClientPage.vue'
+export { default as RegisterLawyerPage } from './ui/RegisterLawyerPage.vue'
+export { default as RegisterFirmPage } from './ui/RegisterFirmPage.vue'
+export { default as VerifyEmailPage } from './ui/VerifyEmailPage.vue'
+export { default as ForgotPasswordPage } from './ui/ForgotPasswordPage.vue'
+export { default as ResetPasswordPage } from './ui/ResetPasswordPage.vue'
+export { default as SetPasswordPage } from './ui/SetPasswordPage.vue'

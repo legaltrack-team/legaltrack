@@ -11,11 +11,13 @@ withDefaults(
     errors?: FormError[]
     submitLabel?: string
     pending?: boolean
+    disabled?: boolean
   }>(),
   {
     errors: () => [],
     submitLabel: 'Сохранить',
     pending: false,
+    disabled: false,
   },
 )
 
@@ -60,6 +62,6 @@ function focusField(id: string) {
       <slot />
     </div>
 
-    <UiButton class="w-full" type="submit" :label="submitLabel" :disabled="pending" />
+    <UiButton class="w-full" type="submit" :label="submitLabel" :disabled="pending || disabled" />
   </form>
 </template>

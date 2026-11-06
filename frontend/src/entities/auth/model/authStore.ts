@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
+import { http } from '@/shared/api'
 
 export const useAuthStore = defineStore('auth', () => {
   const accessToken = ref<string | null>(null)
@@ -7,9 +8,12 @@ export const useAuthStore = defineStore('auth', () => {
   const user = ref<unknown>(null)
 
   async function login(email: string, password: string) {
-    if (email.length === 0 || password.length === 0) {
-      throw new Error('Укажите email и пароль')
-    }
+    const { data } = await http.post<{ accessToken?: string; refreshToken?: string }>(
+      '/api/v1/auth/login',
+      { email, password },
+    )
+    accessToken.value = data.accessToken ?? null
+    refreshToken.value = data.refreshToken ?? null
   }
 
   async function refresh() {

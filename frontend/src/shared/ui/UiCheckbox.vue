@@ -5,12 +5,13 @@ const model = defineModel<boolean>({ default: false })
 
 const props = withDefaults(
   defineProps<{
-    label: string
+    label?: string
     name?: string
     disabled?: boolean
     id?: string
   }>(),
   {
+    label: '',
     disabled: false,
   },
 )
@@ -22,7 +23,7 @@ const inputId = props.id ?? autoId
 <template>
   <label
     :for="inputId"
-    class="inline-flex items-center gap-2.5 text-sm"
+    class="inline-flex items-start gap-2.5 text-sm"
     :class="disabled ? 'cursor-not-allowed text-muted' : 'cursor-pointer text-ink'"
   >
     <input
@@ -31,8 +32,8 @@ const inputId = props.id ?? autoId
       type="checkbox"
       :name="name"
       :disabled="disabled"
-      class="h-[18px] w-[18px] shrink-0 accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed"
+      class="mt-0.5 h-[18px] w-[18px] shrink-0 accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed"
     />
-    {{ label }}
+    <slot>{{ label }}</slot>
   </label>
 </template>
