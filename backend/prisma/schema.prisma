@@ -1,17 +1,244 @@
 generator client {
-  provider        = "prisma-client-js"
-  previewFeatures = ["driverAdapters"]
+  provider = "prisma-client-js"
 }
 
 datasource db {
   provider = "postgresql"
 }
 
-// Заглушка модели пользователя для первой миграции
+// Модель пользователя
 model User {
-  id        String   @id @default(uuid())
-  email     String   @unique
-  createdAt DateTime @default(now())
+  id              String     @id @default(uuid(7)) @db.Uuid
+  email           String     @unique
+  passwordHash    String?    @map("password_hash")
+  role            UserRole
+  fullName        String     @map("full_name")
+  phone           String?
+  photoKey        String?    @map("photo_key")
+  clientCode      String?    @unique @map("client_code") // только CLIENT
+  firmId          String?    @map("firm_id") @db.Uuid // только FIRM_LAWYER
+  status          UserStatus @default(ACTIVE)
+  emailVerifiedAt DateTime?  @map("email_verified_at") @db.Timestamptz(3)
+  totpSecret      String?    @map("totp_secret") // хранить зашифрованным (позже, в auth)
+  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  anonymizedAt    DateTime?  @map("anonymized_at") @db.Timestamptz(3)
 
+  firm Firm? @relation("FirmMembers", fields: [firmId], references: [id], onDelete: Restrict)
+  ownedFirm           Firm?          @relation("FirmOwner")
+  lawyerProfile       LawyerProfile?
+  consents            UserConsent[]
+  refreshTokens       RefreshToken[]
+  reviewedCredentials Credential[]   @relation("CredentialReviewer")
+
+  @@index([firmId])
   @@map("users")
+}
+
+// Модель профиля юриста
+model LawyerProfile {
+  userId                String             @id @map("user_id") @db.Uuid
+  description           String? // у работника конторы при регистрации не задаётся
+  contacts              Json               @default("{}") @db.JsonB
+  legalConsultationName String?            @map("legal_consultation_name") // для адвокатов
+  verificationStatus    VerificationStatus @default(PENDING) @map("verification_status")
+  ratingAvg             Decimal?           @map("rating_avg") @db.Decimal(2, 1) // NULL, пока нет отзывов
+  reviewsCount          Int                @default(0) @map("reviews_count")
+  completedCasesCount   Int                @default(0) @map("completed_cases_count")
+  isHiddenByAdmin       Boolean            @default(false) @map("is_hidden_by_admin")
+  createdAt             DateTime           @default(now()) @map("created_at") @db.Timestamptz(3) // сортировка «по новизне» (FR-24)
+
+  user          User                 @relation(fields: [userId], references: [id])
+  practiceAreas LawyerPracticeArea[]
+
+  @@map("lawyer_profiles")
+}
+
+// Модель конторы
+model Firm {
+  id                  String             @id @default(uuid(7)) @db.Uuid
+  ownerUserId         String             @unique @map("owner_user_id") @db.Uuid
+  name                String
+  unp                 String             @unique @db.VarChar(9)
+  description         String?
+  logoKey             String?            @map("logo_key")
+  contacts            Json               @default("{}") @db.JsonB
+  verificationStatus  VerificationStatus @default(PENDING) @map("verification_status")
+  ratingAvg           Decimal?           @map("rating_avg") @db.Decimal(2, 1)
+  reviewsCount        Int                @default(0) @map("reviews_count")
+  completedCasesCount Int                @default(0) @map("completed_cases_count")
+  isHiddenByAdmin     Boolean            @default(false) @map("is_hidden_by_admin")
+  createdAt           DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  owner         User               @relation("FirmOwner", fields: [ownerUserId], references: [id])
+  members       User[]             @relation("FirmMembers")
+  practiceAreas FirmPracticeArea[]
+
+  @@map("firms")
+}
+
+// Сферы права
+model PracticeArea {
+  id       String  @id @default(uuid(7)) @db.Uuid
+  code     String  @unique
+  title    String
+  isActive Boolean @default(true) @map("is_active")
+
+  lawyers   LawyerPracticeArea[]
+  firms     FirmPracticeArea[]
+  caseTypes CaseType[]
+
+  @@map("practice_areas")
+}
+
+// Тип дела
+model CaseType {
+  id             String  @id @default(uuid(7)) @db.Uuid
+  code           String  @unique
+  title          String
+  practiceAreaId String  @map("practice_area_id") @db.Uuid
+  isActive       Boolean @default(true) @map("is_active")
+
+  practiceArea PracticeArea @relation(fields: [practiceAreaId], references: [id])
+
+  @@index([practiceAreaId])
+  @@map("case_types")
+}
+
+// Связи многие-ко-многим (явные join-модели)
+model LawyerPracticeArea {
+  lawyerId       String @map("lawyer_id") @db.Uuid
+  practiceAreaId String @map("practice_area_id") @db.Uuid
+
+  lawyer       LawyerProfile @relation(fields: [lawyerId], references: [userId], onDelete: Cascade)
+  practiceArea PracticeArea  @relation(fields: [practiceAreaId], references: [id], onDelete: Restrict)
+
+  @@id([lawyerId, practiceAreaId])
+  @@index([practiceAreaId])
+  @@map("lawyer_practice_areas")
+}
+
+model FirmPracticeArea {
+  firmId         String @map("firm_id") @db.Uuid
+  practiceAreaId String @map("practice_area_id") @db.Uuid
+
+  firm         Firm         @relation(fields: [firmId], references: [id], onDelete: Cascade)
+  practiceArea PracticeArea @relation(fields: [practiceAreaId], references: [id], onDelete: Restrict)
+
+  @@id([firmId, practiceAreaId])
+  @@index([practiceAreaId])
+  @@map("firm_practice_areas")
+}
+
+// Соглашение пользователя
+model UserConsent {
+  id          String      @id @default(uuid(7)) @db.Uuid
+  userId      String      @map("user_id") @db.Uuid
+  type        ConsentType
+  textVersion String      @map("text_version")
+  givenAt     DateTime    @default(now()) @map("given_at") @db.Timestamptz(3)
+  ip          String      @db.VarChar(45)
+  userAgent   String      @map("user_agent")
+  revokedAt   DateTime?   @map("revoked_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, type])
+  @@map("user_consents")
+}
+
+// Удостоверение
+// ownerType + ownerId,
+// внешнего ключа нет -> существование владельца проверяет приложение (модуль verification).
+model Credential {
+  id               String             @id @default(uuid(7)) @db.Uuid
+  ownerType        OwnerType          @map("owner_type")
+  ownerId          String             @map("owner_id") @db.Uuid
+  type             CredentialType
+  number           String // номер по документу, формат вроде «12345/67»
+  registryNumber   String?            @map("registry_number") @db.VarChar(14) // номер в ЕРЛ
+  registryRecordId String?            @map("registry_record_id") // id записи ЕРЛ, после MVP
+  issuedBy         String             @map("issued_by")
+  issuedAt         DateTime           @map("issued_at") @db.Date
+  scanKey          String             @map("scan_key")
+  status           VerificationStatus @default(PENDING)
+  reviewedById     String?            @map("reviewed_by_id") @db.Uuid
+  reviewedAt       DateTime?          @map("reviewed_at") @db.Timestamptz(3)
+  rejectReason     String?            @map("reject_reason")
+  nextRecheckAt    DateTime?          @map("next_recheck_at") @db.Timestamptz(3)
+  createdAt        DateTime           @default(now()) @map("created_at") @db.Timestamptz(3) // порядок очереди и SLA админа
+
+  reviewedBy User? @relation("CredentialReviewer", fields: [reviewedById], references: [id], onDelete: Restrict)
+
+  @@index([ownerType, ownerId])
+  @@index([status, nextRecheckAt])
+  @@map("credentials")
+}
+
+// Рефреш токены
+model RefreshToken {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  familyId  String    @map("family_id") @db.Uuid // цепочка ротации; при reuse отзывается вся семья
+  tokenHash String    @unique @map("token_hash") // хэш, не сам токен
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+}
+
+// Enums
+enum UserRole {
+  CLIENT
+  PRIVATE_LAWYER
+  FIRM
+  FIRM_LAWYER
+  ADMIN
+
+  @@map("user_role")
+}
+
+enum UserStatus {
+  ACTIVE
+  BLOCKED
+  ANONYMIZED
+
+  @@map("user_status")
+}
+
+// Общий для Firm, LawyerProfile и Credential (ТЗ FR-11)
+enum VerificationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+
+  @@map("verification_status")
+}
+
+enum ConsentType {
+  REGISTRATION
+  SPECIAL_DATA
+
+  @@map("consent_type")
+}
+
+enum OwnerType {
+  USER
+  FIRM
+
+  @@map("owner_type")
+}
+
+enum CredentialType {
+  ADVOCATE_LICENSE
+  LEGAL_SERVICES_LICENSE
+  ATTESTATION_CERTIFICATE
+
+  @@map("credential_type")
 }
