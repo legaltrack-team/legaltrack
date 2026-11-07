@@ -192,6 +192,31 @@ model RefreshToken {
   @@map("refresh_tokens")
 }
 
+// Аудит лог
+model AuditLog {
+  id            String      @default(uuid(7)) @db.Uuid
+  occurredAt    DateTime    @default(now()) @map("occurred_at") @db.Timestamptz(3)
+  actorType     ActorType   @map("actor_type")
+  actorId       String?     @map("actor_id") @db.Uuid
+  action        String
+  entityType    String      @map("entity_type")
+  entityId      String?     @map("entity_id") @db.Uuid
+  caseId        String?     @map("case_id")   @db.Uuid
+  before        Json?       @db.JsonB
+  after         Json?       @db.JsonB
+  ip            String?     @db.VarChar(45)
+  userAgent     String?     @map("user_agent")
+  requestId     String      @map("request_id") @db.VarChar(64)
+  prevHash      String      @map("prev_hash") @db.Char(64)
+  hash          String      @db.Char(64)
+
+  @@id([id, occurredAt])
+  @@index([caseId, occurredAt])
+  @@index([entityType, entityId, occurredAt])
+  @@index([actorId, occurredAt])
+  @@map("audit_log")
+}
+
 // Enums
 enum UserRole {
   CLIENT
@@ -241,4 +266,12 @@ enum CredentialType {
   ATTESTATION_CERTIFICATE
 
   @@map("credential_type")
+}
+
+enum ActorType {
+  USER
+  ANONYMOUS
+  SYSTEM
+
+  @@map("actor_type")
 }
