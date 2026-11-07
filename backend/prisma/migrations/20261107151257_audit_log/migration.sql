@@ -30,3 +30,8 @@ CREATE INDEX "audit_log_entity_type_entity_id_occurred_at_idx" ON "audit_log"("e
 
 -- CreateIndex
 CREATE INDEX "audit_log_actor_id_occurred_at_idx" ON "audit_log"("actor_id", "occurred_at");
+
+-- Forbidding changes for the app_role
+REVOKE UPDATE, DELETE, TRUNCATE ON "audit_log" FROM app_role;
+
+
