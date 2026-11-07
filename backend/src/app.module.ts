@@ -17,6 +17,8 @@ import { AdminModule } from './modules/admin/admin.module';
 import {validate} from './config/env.validation';
 import { ConfigModule } from '@nestjs/config';
 import { LoggerModule } from 'nestjs-pino';
+import { ScheduleModule } from '@nestjs/schedule';
+import { JobsModule } from './jobs/jobs.module';
 import { HealthModule } from './modules/health/health.module';
 import { DatabaseModule } from './database/database.module';
 
@@ -53,7 +55,9 @@ import { DatabaseModule } from './database/database.module';
     NotificationsModule,
     AuditModule,
     AdminModule,
-    HealthModule
+    HealthModule,
+    ScheduleModule.forRoot(), // Для работы с Cron для JobsModule
+    JobsModule,
   ],
   controllers: [],
   providers: [],
