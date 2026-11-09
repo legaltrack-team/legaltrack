@@ -14,13 +14,15 @@ import { ReviewsModule } from './modules/reviews/reviews.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { AdminModule } from './modules/admin/admin.module';
-import {validate} from './config/env.validation';
+import { validate } from './config/env.validation';
 import { ConfigModule } from '@nestjs/config';
 import { LoggerModule } from 'nestjs-pino';
 import { ScheduleModule } from '@nestjs/schedule';
 import { JobsModule } from './jobs/jobs.module';
 import { HealthModule } from './modules/health/health.module';
 import { DatabaseModule } from './database/database.module';
+import { RequestContext } from './common/context/request.context';
+import { AuditInterceptor } from './common/interceptors/audit.interceptor';
 
 @Module({
   imports: [
@@ -40,6 +42,7 @@ import { DatabaseModule } from './database/database.module';
       }
     }),
     DatabaseModule,
+    RequestContext,
     AuthModule,
     UsersModule,
     VerificationModule,
@@ -60,6 +63,6 @@ import { DatabaseModule } from './database/database.module';
     JobsModule,
   ],
   controllers: [],
-  providers: [],
+  providers: [AuditInterceptor],
 })
 export class AppModule {}
