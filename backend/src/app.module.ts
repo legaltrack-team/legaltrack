@@ -1,4 +1,5 @@
-import { Module } from '@nestjs/common';
+import { Module, MiddlewareConsumer, NestModule } from '@nestjs/common';
+import { APP_INTERCEPTOR } from '@nestjs/core';
 import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
 import { VerificationModule } from './modules/verification/verification.module';
@@ -23,7 +24,7 @@ import { HealthModule } from './modules/health/health.module';
 import { DatabaseModule } from './database/database.module';
 import { RequestContext } from './common/context/request.context';
 import { AuditInterceptor } from './common/interceptors/audit.interceptor';
-
+import { RequestContextMiddleware } from './common/middlewares/request-context.middleware';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -42,7 +43,6 @@ import { AuditInterceptor } from './common/interceptors/audit.interceptor';
       }
     }),
     DatabaseModule,
-    RequestContext,
     AuthModule,
     UsersModule,
     VerificationModule,
@@ -63,6 +63,17 @@ import { AuditInterceptor } from './common/interceptors/audit.interceptor';
     JobsModule,
   ],
   controllers: [],
-  providers: [AuditInterceptor],
+  providers: [
+    RequestContext,
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: AuditInterceptor,
+    },
+  ],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  // Подключаем Middleware ко всем маршрутам
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(RequestContextMiddleware).forRoutes('*');
+  }
+}

@@ -9,6 +9,7 @@ import { EnvConfig } from '../config/env.validation';
 
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
+  private readonly pgPool: Pool;
   constructor(
     private readonly transactionContext: TransactionContext,
     private readonly configService: ConfigService<EnvConfig, true>,
@@ -22,6 +23,8 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
 
     // Передаем адаптер в PrismaClient
     super({ adapter });
+
+    this.pgPool = pool;
   }
 
   async onModuleInit() {
@@ -30,6 +33,7 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
 
   async onModuleDestroy() {
     await this.$disconnect();
+    await this.pgPool.end();
   }
 
   get client(): PrismaTx {
