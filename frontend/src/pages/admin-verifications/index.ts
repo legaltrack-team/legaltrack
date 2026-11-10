@@ -1,0 +1,1 @@
+export { default as VerificationQueuePage } from './ui/VerificationQueuePage.vue'
