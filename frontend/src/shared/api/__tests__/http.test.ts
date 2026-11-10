@@ -36,6 +36,7 @@ afterEach(() => {
   configureAuth({
     getAccessToken: () => null,
     refreshAccessToken: async () => null,
+    onSessionExpired: () => {},
   })
   http.defaults.adapter = originalAdapter
 })
@@ -53,6 +54,7 @@ describe('http', () => {
     configureAuth({
       getAccessToken: () => 'old-token',
       refreshAccessToken,
+      onSessionExpired: () => {},
     })
 
     let calls = 0
@@ -74,9 +76,11 @@ describe('http', () => {
 
   it('не повторяет запрос, если refresh не вернул токен', async () => {
     const refreshAccessToken = vi.fn(async () => null)
+    const onSessionExpired = vi.fn()
     configureAuth({
       getAccessToken: () => 'old-token',
       refreshAccessToken,
+      onSessionExpired,
     })
 
     let calls = 0
@@ -89,6 +93,7 @@ describe('http', () => {
       response: { status: 401 },
     })
     expect(refreshAccessToken).toHaveBeenCalledOnce()
+    expect(onSessionExpired).toHaveBeenCalledOnce()
     expect(calls).toBe(1)
   })
 
@@ -97,6 +102,7 @@ describe('http', () => {
     configureAuth({
       getAccessToken: () => 'old-token',
       refreshAccessToken,
+      onSessionExpired: () => {},
     })
 
     let calls = 0
@@ -110,5 +116,60 @@ describe('http', () => {
     })
     expect(refreshAccessToken).toHaveBeenCalledOnce()
     expect(calls).toBe(2)
+  })
+
+  it('несколько параллельных 401 ждут один refresh', async () => {
+    let release: (token: string) => void = () => {}
+    const gate = new Promise<string>((resolve) => {
+      release = resolve
+    })
+    const refreshAccessToken = vi.fn(() => gate)
+
+    configureAuth({
+      getAccessToken: () => 'old-token',
+      refreshAccessToken,
+      onSessionExpired: () => {},
+    })
+
+    http.defaults.adapter = async (config) => {
+      const auth = config.headers.get('Authorization')
+      if (auth === 'Bearer new-token') {
+        return reply(config, 200, { ok: true })
+      }
+      return reply(config, 401)
+    }
+
+    const pending = Promise.all([http.get('/api/v1/cases'), http.get('/api/v1/clients')])
+    await vi.waitFor(() => expect(refreshAccessToken).toHaveBeenCalledOnce())
+    release('new-token')
+
+    const [first, second] = await pending
+    expect(first.status).toBe(200)
+    expect(second.status).toBe(200)
+    expect(first.config.headers.get('Authorization')).toBe('Bearer new-token')
+    expect(second.config.headers.get('Authorization')).toBe('Bearer new-token')
+  })
+
+  it('при неудачном refresh выходит из сессии один раз на всю пачку', async () => {
+    const onSessionExpired = vi.fn()
+    let release: (token: null) => void = () => {}
+    const gate = new Promise<null>((resolve) => {
+      release = resolve
+    })
+
+    configureAuth({
+      getAccessToken: () => 'old-token',
+      refreshAccessToken: () => gate,
+      onSessionExpired,
+    })
+
+    http.defaults.adapter = async (config) => reply(config, 401)
+
+    const pending = Promise.allSettled([http.get('/api/v1/cases'), http.get('/api/v1/clients')])
+    await vi.waitFor(() => expect(onSessionExpired).not.toHaveBeenCalled())
+    release(null)
+    await pending
+
+    expect(onSessionExpired).toHaveBeenCalledOnce()
   })
 })

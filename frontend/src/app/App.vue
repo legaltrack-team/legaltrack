@@ -1,5 +1,6 @@
 <template>
   <div class="app-shell">
+    <AppHeader />
     <RouterView />
     <footer class="app-footer">
       <RouterLink class="footer-button" to="/terms">Пользовательское соглашение</RouterLink>
@@ -10,6 +11,8 @@
 
 <script setup lang="ts">
 import { RouterLink, RouterView } from 'vue-router'
+
+import AppHeader from '@/widgets/app-header'
 </script>
 
 <style scoped>
