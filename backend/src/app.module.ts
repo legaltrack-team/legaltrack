@@ -25,6 +25,7 @@ import { DatabaseModule } from './database/database.module';
 import { RequestContext } from './common/context/request.context';
 import { AuditInterceptor } from './common/interceptors/audit.interceptor';
 import { RequestContextMiddleware } from './common/middlewares/request-context.middleware';
+import { CaslModule } from './common/policies/casl.module';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -61,6 +62,7 @@ import { RequestContextMiddleware } from './common/middlewares/request-context.m
     HealthModule,
     ScheduleModule.forRoot(), // Для работы с Cron для JobsModule
     JobsModule,
+    CaslModule,
   ],
   controllers: [],
   providers: [
