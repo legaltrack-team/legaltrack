@@ -27,6 +27,50 @@ async function main() {
   });
 
   console.log(`✅ Администратор создан/обновлен: ${admin.email}`);
+
+  const practiceAreas = [
+    { code: 'CRIMINAL', title: 'Уголовное право' },
+    { code: 'CIVIL', title: 'Гражданское право' },
+    { code: 'FAMILY', title: 'Семейное право' },
+    { code: 'ADMINISTRATIVE', title: 'Административное право' },
+    { code: 'LABOR', title: 'Трудовое право' },
+    { code: 'HOUSING', title: 'Жилищное право' },
+    { code: 'ECONOMIC', title: 'Хозяйственное право' },
+    { code: 'INHERITANCE', title: 'Наследственное право' },
+  ];
+
+  for (const area of practiceAreas) {
+    await prisma.practiceArea.upsert({
+      where: { code: area.code },
+      update: {},
+      create: { code: area.code, title: area.title },
+    });
+  }
+
+  // Получаем ID нужных сфер для связи
+  const inheritance = await prisma.practiceArea.findFirstOrThrow({ where: { code: 'INHERITANCE' } });
+  const economic = await prisma.practiceArea.findFirstOrThrow({ where: { code: 'ECONOMIC' } });
+  const civil = await prisma.practiceArea.findFirstOrThrow({ where: { code: 'CIVIL' } });
+  const family = await prisma.practiceArea.findFirstOrThrow({ where: { code: 'FAMILY' } });
+  const administrative = await prisma.practiceArea.findFirstOrThrow({ where: { code: 'ADMINISTRATIVE' } });
+
+  // Типы дел 5 шт.
+  const caseTypes = [
+    { code: 'INHERITANCE_ACCEPTANCE', title: 'Принятие наследства', practiceAreaId: inheritance.id },
+    { code: 'BANKRUPTCY', title: 'Банкротство', practiceAreaId: economic.id },
+    { code: 'PROPERTY_TRANSFER', title: 'Передача собственности', practiceAreaId: civil.id },
+    { code: 'ALIMONY', title: 'Алименты', practiceAreaId: family.id },
+    { code: 'DRIVING_LICENSE_RETURN', title: 'Возврат водительского удостоверения', practiceAreaId: administrative.id },
+  ];
+
+  for (const cT of caseTypes) {
+    await prisma.caseType.upsert({
+      where: { code: cT.code },
+      update: { practiceAreaId: cT.practiceAreaId },
+      create: { code: cT.code, title: cT.title, practiceAreaId: cT.practiceAreaId },
+    });
+  }
+
   console.log('Сидирование успешно завершено.');
 }
 
