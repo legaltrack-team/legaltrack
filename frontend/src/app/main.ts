@@ -1,6 +1,7 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import { VueQueryPlugin } from '@tanstack/vue-query'
+import { canDirective } from './directives/can'
 
 import { configureAuth } from '@/shared/api'
 import { useAuthStore } from '@/entities/auth'
@@ -15,12 +16,16 @@ const pinia = createPinia()
 app.use(pinia)
 app.use(router)
 app.use(VueQueryPlugin)
+app.directive('can', canDirective)
 
 configureAuth({
   getAccessToken: () => useAuthStore().accessToken,
-  refreshAccessToken: async () => {
-    await useAuthStore().refresh()
-    return useAuthStore().accessToken
+  refreshAccessToken: () => useAuthStore().refresh(),
+  onSessionExpired: () => {
+    useAuthStore().logout()
+    if (router.currentRoute.value.path !== '/login') {
+      void router.push('/login')
+    }
   },
 })
 

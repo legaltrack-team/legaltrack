@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { useAuthStore } from '@/entities/auth'
 import { readProblem } from '@/shared/api'
@@ -14,7 +14,16 @@ const fieldErrors = ref({ email: '', password: '' })
 const formErrors = ref<FormError[]>([])
 const pending = ref(false)
 
+const route = useRoute()
 const router = useRouter()
+
+function nextPath(): string {
+  const redirect = route.query.redirect
+  if (typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')) {
+    return redirect
+  }
+  return '/'
+}
 const auth = useAuthStore()
 
 async function submit() {
@@ -24,7 +33,7 @@ async function submit() {
 
   try {
     await auth.login(email.value.trim(), password.value)
-    await router.push('/')
+    await router.push(nextPath())
   } catch (error) {
     const problem = readProblem(error)
     fieldErrors.value = {
