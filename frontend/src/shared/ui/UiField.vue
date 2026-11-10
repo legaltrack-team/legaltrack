@@ -12,6 +12,9 @@ const props = withDefaults(
     disabled?: boolean
     error?: string
     id?: string
+    inputMode?: 'text' | 'numeric'
+    autocomplete?: string
+    maxlength?: number
   }>(),
   {
     type: 'text',
@@ -40,6 +43,9 @@ const errorId = `${inputId}-error`
       :aria-describedby="error ? errorId : undefined"
       class="h-11 w-full rounded-md border bg-surface px-3 text-sm text-ink outline-none placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-muted"
       :class="error ? 'border-danger' : 'border-line-strong'"
+      :inputmode="inputMode"
+      :autocomplete="autocomplete || undefined"
+      :maxlength="maxlength || undefined"
     />
     <p v-if="error" :id="errorId" class="text-[13px] text-danger">{{ error }}</p>
   </div>

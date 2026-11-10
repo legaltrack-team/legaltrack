@@ -118,7 +118,8 @@ const router = createRouter({
       path: '/admin/verifications',
       name: 'admin-verifications',
       meta: { title: 'Верификация', roles: ['ADMIN'] },
-      component: section,
+      component: () =>
+        import('@/pages/admin-verifications').then((module) => module.VerificationQueuePage),
     },
     {
       path: '/admin/rechecks',

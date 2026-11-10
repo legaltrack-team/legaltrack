@@ -10,46 +10,91 @@ import type { FormError } from '@/shared/ui/UiForm.vue'
 
 const email = ref('')
 const password = ref('')
-const fieldErrors = ref({ email: '', password: '' })
+const code = ref('')
+const challengeToken = ref('')
+const step = ref<'password' | 'totp'>('password')
+const fieldErrors = ref({ email: '', password: '', code: '' })
 const formErrors = ref<FormError[]>([])
 const pending = ref(false)
 
 const route = useRoute()
 const router = useRouter()
+const auth = useAuthStore()
 
 function nextPath(): string {
   const redirect = route.query.redirect
   if (typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')) {
     return redirect
   }
+  if (auth.role === 'ADMIN') {
+    return '/admin/verifications'
+  }
   return '/'
 }
-const auth = useAuthStore()
+
+function showProblem(error: unknown, field: 'password' | 'code') {
+  const problem = readProblem(error)
+  fieldErrors.value = {
+    email: problem.fields.email ?? '',
+    password: field === 'password' ? (problem.fields.password ?? '') : '',
+    code: problem.fields.code ?? (field === 'code' ? '' : ''),
+  }
+  formErrors.value = [
+    { message: problem.detail },
+    ...Object.entries(problem.fields).map(([name, message]) => ({
+      id: name,
+      message,
+    })),
+  ]
+}
 
 async function submit() {
-  fieldErrors.value = { email: '', password: '' }
+  fieldErrors.value = { email: '', password: '', code: '' }
   formErrors.value = []
   pending.value = true
 
   try {
-    await auth.login(email.value.trim(), password.value)
+    const result = await auth.login(email.value.trim(), password.value)
+    if (result.status === 'twoFactor') {
+      challengeToken.value = result.challengeToken
+      code.value = ''
+      step.value = 'totp'
+      return
+    }
     await router.push(nextPath())
   } catch (error) {
-    const problem = readProblem(error)
-    fieldErrors.value = {
-      email: problem.fields.email ?? '',
-      password: problem.fields.password ?? '',
-    }
-    formErrors.value = [
-      { message: problem.detail },
-      ...Object.entries(problem.fields).map(([field, message]) => ({
-        id: field,
-        message,
-      })),
-    ]
+    showProblem(error, 'password')
   } finally {
     pending.value = false
   }
+}
+
+async function submitCode() {
+  fieldErrors.value = { email: '', password: '', code: '' }
+  formErrors.value = []
+  const digits = code.value.trim()
+  if (!/^\d{6}$/.test(digits)) {
+    fieldErrors.value.code = 'Введите 6 цифр из приложения'
+    return
+  }
+
+  pending.value = true
+  try {
+    await auth.verifyTotp(challengeToken.value, digits)
+    await router.push(nextPath())
+  } catch (error) {
+    showProblem(error, 'code')
+  } finally {
+    pending.value = false
+  }
+}
+
+function backToPassword() {
+  step.value = 'password'
+  code.value = ''
+  challengeToken.value = ''
+  fieldErrors.value.code = ''
+  formErrors.value = []
 }
 </script>
 
@@ -57,9 +102,11 @@ async function submit() {
   <main class="auth-page">
     <section class="auth-card">
       <h1>Вход</h1>
-      <p class="auth-lead">Email и пароль от аккаунта LegalTrack.</p>
+      <p v-if="step === 'password'" class="auth-lead">Email и пароль от аккаунта LegalTrack.</p>
+      <p v-else class="auth-lead">Код из приложения-аутентификатора. Для администратора он обязателен.</p>
 
       <UiForm
+        v-if="step === 'password'"
         submit-label="Войти"
         :pending="pending"
         :errors="formErrors"
@@ -83,7 +130,32 @@ async function submit() {
         />
       </UiForm>
 
-      <div class="auth-links">
+      <UiForm
+        v-else
+        submit-label="Подтвердить"
+        :pending="pending"
+        :disabled="code.trim().length !== 6"
+        :errors="formErrors"
+        @submit="submitCode"
+      >
+        <UiField
+          id="code"
+          v-model="code"
+          label="Код"
+          name="code"
+          placeholder="000000"
+          input-mode="numeric"
+          autocomplete="one-time-code"
+          :maxlength="6"
+          :error="fieldErrors.code"
+        />
+      </UiForm>
+
+      <button v-if="step === 'totp'" class="auth-back" type="button" @click="backToPassword">
+        Назад к паролю
+      </button>
+
+      <div v-else class="auth-links">
         <span>Нет аккаунта?</span>
         <RouterLink to="/register/client">Регистрация клиента</RouterLink>
         <RouterLink to="/register/lawyer">Регистрация юриста</RouterLink>
@@ -137,5 +209,16 @@ h1 {
 
 .auth-links a {
   color: var(--color-primary);
+}
+
+.auth-back {
+  margin-top: 16px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
 }
 </style>
