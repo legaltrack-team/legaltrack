@@ -27,6 +27,7 @@
     "openapi:generate": "ts-node scripts/generate-openapi.ts"
   },
   "dependencies": {
+    "@casl/ability": "^7.1.2",
     "@nestjs/axios": "^12.0.1",
     "@nestjs/common": "^12.0.1",
     "@nestjs/config": "^12.0.1",
