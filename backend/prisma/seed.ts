@@ -46,6 +46,7 @@ async function main() {
       create: { code: area.code, title: area.title },
     });
   }
+  console.log(`✅ Сферы созданы/обновлены: ${admin.email}`);
 
   // Получаем ID нужных сфер для связи
   const inheritance = await prisma.practiceArea.findFirstOrThrow({ where: { code: 'INHERITANCE' } });
@@ -69,6 +70,7 @@ async function main() {
       update: { practiceAreaId: cT.practiceAreaId },
       create: { code: cT.code, title: cT.title, practiceAreaId: cT.practiceAreaId },
     });
+  console.log(`✅ Типы сфер созданы/обновлены: ${admin.email}`);
   }
 
   console.log('Сидирование успешно завершено.');
