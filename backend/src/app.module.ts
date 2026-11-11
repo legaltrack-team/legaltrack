@@ -1,6 +1,9 @@
 import { Module, MiddlewareConsumer, NestModule } from '@nestjs/common';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import { ContextModule } from './common/context/context.module';
+import { ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerStorageRedisService } from '@nest-lab/throttler-storage-redis';
+import Redis from 'ioredis';
 import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
 import { VerificationModule } from './modules/verification/verification.module';
@@ -43,6 +46,14 @@ import { CaslModule } from './common/policies/casl.module';
         ? { target: 'pino-pretty', options: { singleLine: true } }
         : undefined,
       }
+    }),
+    ThrottlerModule.forRoot({
+      throttlers: [
+        { name: 'short', ttl: 1000, limit: 3 },
+        { name: 'medium', ttl: 10000, limit: 20 },
+      ],
+      // Создаем экземпляр Redis и передаем его в хранилище
+      storage: new ThrottlerStorageRedisService(new Redis('redis://localhost:6379')),
     }),
     DatabaseModule,
     ContextModule,

@@ -1,5 +1,6 @@
 // path: backend/src/modules/auth/presentation/auth.controller.ts
-import { Controller, Post, Body, HttpCode, HttpStatus } from '@nestjs/common';
+import { Controller, Post, Body, HttpCode, HttpStatus, UseGuards } from '@nestjs/common';
+import { ThrottlerGuard, Throttle } from '@nestjs/throttler';
 import { AuthService } from '../application/auth.service';
 import { RegisterClientDto, RegisterLawyerDto, RegisterFirmDto } from '../dto/register.dto';
 import { Public } from '../../../common/decorators/public.decorator';
@@ -7,18 +8,24 @@ import { LoginDto, RefreshDto } from '../dto/login.dto';
 import { ForgotPasswordDto, ResetPasswordDto } from "../dto/password.dto";
 
 @Public()
+@UseGuards(ThrottlerGuard)
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @Post('register/client')
   async registerClient(@Body() dto: RegisterClientDto) {
     return this.authService.registerClient(dto);
   }
+
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @Post('register/lawyer')
   async registerLawyer(@Body() dto: RegisterLawyerDto) {
     return this.authService.registerLawyer(dto);
   }
+
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @Post('register/firm')
   async registerFirm(@Body() dto: RegisterFirmDto) {
     return this.authService.registerFirm(dto);
@@ -30,6 +37,7 @@ export class AuthController {
     return this.authService.verifyEmail(dto.email, dto.code);
   }
 
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
   @Post('login')
   async login(@Body() dto: LoginDto) {
@@ -48,6 +56,7 @@ export class AuthController {
     return this.authService.logout(dto.refreshToken);
   }
 
+  @Throttle({ default: { limit: 3, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
   @Post('password/forgot')
   async forgotPassword(@Body() dto: ForgotPasswordDto) {
