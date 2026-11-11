@@ -106,13 +106,15 @@ const router = createRouter({
       path: '/profile',
       name: 'profile',
       meta: { title: 'Профиль', roles: ['CLIENT', 'PRIVATE_LAWYER', 'FIRM_LAWYER'] },
-      component: section,
+      component: () =>
+        import('@/pages/verification-status').then((module) => module.VerificationStatusPage),
     },
     {
       path: '/firm',
       name: 'firm',
       meta: { title: 'Личный кабинет', roles: ['FIRM'] },
-      component: section,
+      component: () =>
+        import('@/pages/verification-status').then((module) => module.VerificationStatusPage),
     },
     {
       path: '/admin/verifications',

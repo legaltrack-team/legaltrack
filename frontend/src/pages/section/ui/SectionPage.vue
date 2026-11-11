@@ -2,8 +2,18 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 
+import { useAuthStore } from '@/entities/auth'
+import { blockedHint, demoVerificationStatus, unavailableActions } from '@/shared/verification/access'
+
 const route = useRoute()
+const auth = useAuthStore()
 const title = computed(() => (typeof route.meta.title === 'string' ? route.meta.title : 'Раздел'))
+
+const blockedCase = computed(() => {
+  const demo = demoVerificationStatus(auth.role)
+  if (!demo || route.name !== 'cases') return false
+  return unavailableActions(demo.status, demo.kind).includes('Создать дело')
+})
 </script>
 
 <template>
@@ -11,13 +21,14 @@ const title = computed(() => (typeof route.meta.title === 'string' ? route.meta.
     <h1>{{ title }}</h1>
     <p>Раздел появится в следующей задаче.</p>
     <button
-  v-if="route.name === 'cases'"
-  v-can="['PRIVATE_LAWYER', 'FIRM']"
-  class="section-action"
-  type="button"
->
-  Создать дело
-</button>
+      v-if="route.name === 'cases' && !blockedCase"
+      v-can="['PRIVATE_LAWYER', 'FIRM']"
+      class="section-action"
+      type="button"
+    >
+      Создать дело
+    </button>
+    <p v-else-if="blockedCase" class="section-note">Создать дело пока нельзя. {{ blockedHint }}</p>
   </main>
 </template>
 
@@ -55,5 +66,11 @@ p {
 
 .section-action:hover {
   background: var(--color-primary-hover);
+}
+
+.section-note {
+  margin-top: 16px;
+  color: var(--color-muted);
+  font-size: 14px;
 }
 </style>
