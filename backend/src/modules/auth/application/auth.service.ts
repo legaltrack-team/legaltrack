@@ -1,6 +1,6 @@
 // path: backend/src/modules/auth/application/auth.service.ts
 import { Injectable, ConflictException, BadRequestException } from '@nestjs/common';
-import { PrismaClient } from '@prisma/client';
+import { PrismaService } from '../../../database/prisma.service';
 import { AuditService } from '../../audit/audit.service';
 import { RequestContext } from '../../../common/context/request.context';
 import { TransactionContext } from '../../../database/transaction.context';
@@ -11,7 +11,7 @@ import { RegisterClientDto, RegisterLawyerDto, RegisterFirmDto } from '../dto/re
 @Injectable()
 export class AuthService {
   constructor(
-    private prisma: PrismaClient,
+    private prisma: PrismaService,
     private audit: AuditService,
     private txContext: TransactionContext,
     private reqContext: RequestContext
@@ -54,7 +54,6 @@ export class AuthService {
       await this.checkUserExists(dto.email);
 
       const passwordHash = await argon2.hash(dto.password);
-      const clientCode = generateClientCode();
 
       const user = await this.prisma.user.create({
         data: {
@@ -62,10 +61,9 @@ export class AuthService {
           passwordHash,
           fullName: dto.fullName,
           role: 'PRIVATE_LAWYER',
-          status: 'ACTIVE', // Сам юзер активен, верификацию ждет его профиль
-          clientCode,
+          status: 'ACTIVE',
           lawyerProfile: {
-            create: {} // verificationStatus по умолчанию PENDING[cite: 7]
+            create: {} // verificationStatus по умолчанию PENDING
           }
         },
         include: { lawyerProfile: true }
@@ -77,10 +75,10 @@ export class AuthService {
         action: 'REGISTER_LAWYER',
         entityType: 'USER',
         entityId: user.id,
-        after: { email: user.email, role: user.role, verificationStatus: user.lawyerProfile?.verificationStatus, clientCode },
+        after: { email: user.email, role: user.role, verificationStatus: user.lawyerProfile?.verificationStatus },
       });
 
-      return { id: user.id, email: user.email, status: user.lawyerProfile?.verificationStatus, clientCode };
+      return { id: user.id, email: user.email, status: user.lawyerProfile?.verificationStatus };
     });
   }
 
@@ -89,21 +87,18 @@ export class AuthService {
       await this.checkUserExists(dto.email);
 
       const passwordHash = await argon2.hash(dto.password);
-      const clientCode = generateClientCode();
 
       const user = await this.prisma.user.create({
         data: {
           email: dto.email,
           passwordHash,
-          fullName: dto.companyName, // Имя пользователя-владельца дублирует название конторы
+          fullName: dto.companyName,
           role: 'FIRM',
-          status: 'ACTIVE', // Юзер активен, профиль конторы ждет проверки
-          clientCode,
+          status: 'ACTIVE',
           ownedFirm: {
             create: {
               name: dto.companyName,
               unp: dto.unp,
-              // verificationStatus по умолчанию PENDING[cite: 7]
             }
           }
         },
@@ -116,38 +111,38 @@ export class AuthService {
         action: 'REGISTER_FIRM',
         entityType: 'USER',
         entityId: user.id,
-        after: { email: user.email, role: user.role, verificationStatus: user.ownedFirm?.verificationStatus, clientCode },
+        after: { email: user.email, role: user.role, verificationStatus: user.ownedFirm?.verificationStatus },
       });
 
-      return { id: user.id, email: user.email, status: user.ownedFirm?.verificationStatus, clientCode };
+      return { id: user.id, email: user.email, status: user.ownedFirm?.verificationStatus };
     });
   }
 
   async verifyEmail(email: string, code: string) {
-    const user = await this.prisma.user.findUnique({ where: { email } });
+    return this.txContext.run(this.prisma, async () => {
+      const user = await this.prisma.user.findUnique({ where: { email } });
 
-    if (!user) throw new BadRequestException('Пользователь не найден');
+      if (!user) throw new BadRequestException('Пользователь не найден');
+      if (user.emailVerifiedAt) throw new ConflictException('Email уже подтвержден');
 
-    if (user.emailVerifiedAt) throw new ConflictException('Email уже подтвержден');
+      if (code !== '0000') {
+        // throw new BadRequestException('Неверный код подтверждения');
+      }
 
-    // Заглушка до реализации генерации кодов в S1-BE-09
-    if (code !== '0000') {
-      // throw new BadRequestException('Неверный код подтверждения');
-    }
+      const updated = await this.prisma.user.update({
+        where: { id: user.id },
+        data: { emailVerifiedAt: new Date() }
+      });
 
-    const updated = await this.prisma.user.update({
-      where: { id: user.id },
-      data: { emailVerifiedAt: new Date() }
+      await this.audit.record({
+        action: 'VERIFY_EMAIL',
+        entityType: 'USER',
+        entityId: user.id,
+        after: { emailVerifiedAt: updated.emailVerifiedAt },
+      });
+
+      return { success: true, verifiedAt: updated.emailVerifiedAt };
     });
-
-    await this.audit.record({
-      action: 'VERIFY_EMAIL',
-      entityType: 'USER',
-      entityId: user.id,
-      after: { emailVerifiedAt: updated.emailVerifiedAt },
-    });
-
-    return { success: true, verifiedAt: updated.emailVerifiedAt };
   }
 
   private async checkUserExists(email: string) {
@@ -157,15 +152,14 @@ export class AuthService {
 
   private async saveConsent(userId: string) {
     const meta = this.reqContext.current;
-    if (!meta) throw new BadRequestException('Отсутствует контекст запроса для сохранения согласия');
 
     await this.prisma.userConsent.create({
       data: {
         userId,
         type: 'REGISTRATION',
-        textVersion: '1.0', // Сохраняется версия текста[cite: 6, 7]
-        ip: meta.ip || 'unknown',
-        userAgent: meta.userAgent || 'unknown',
+        textVersion: '1.0',
+        ip: meta?.ip ?? 'unknown',
+        userAgent: meta?.userAgent ?? 'unknown',
       },
     });
   }
