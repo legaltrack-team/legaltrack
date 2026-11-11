@@ -1,5 +1,6 @@
 import { Module, MiddlewareConsumer, NestModule } from '@nestjs/common';
 import { APP_INTERCEPTOR } from '@nestjs/core';
+import { ContextModule } from './common/context/context.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
 import { VerificationModule } from './modules/verification/verification.module';
@@ -44,6 +45,7 @@ import { CaslModule } from './common/policies/casl.module';
       }
     }),
     DatabaseModule,
+    ContextModule,
     AuthModule,
     UsersModule,
     VerificationModule,
