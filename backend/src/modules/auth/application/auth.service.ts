@@ -13,6 +13,8 @@ import { v7 as uuidv7 } from 'uuid';
 import * as crypto from 'crypto';
 import { LoginDto, RefreshDto } from '../dto/login.dto';
 import { ForgotPasswordDto, ResetPasswordDto } from "../dto/password.dto";
+import * as speakeasy from 'speakeasy';
+import * as qrcode from 'qrcode';
 
 @Injectable()
 export class AuthService {
@@ -218,7 +220,26 @@ export class AuthService {
       throw new UnauthorizedException('Неверные учетные данные');
     }
 
-    // Успешный вход: генерируем токены и пишем аудит в одной транзакции
+    // Если это АДМИН — блокируем выдачу боевых токенов и требуем 2FA
+    if (user.role === 'ADMIN') {
+      const tempToken = this.jwtService.sign(
+        { sub: user.id, role: user.role, type: '2fa-temp' },
+        { expiresIn: '5m' } // Даем 5 минут на ввод кода
+      );
+
+      await this.txContext.run(this.prisma, async () => {
+        await this.audit.record({
+          action: 'LOGIN_2FA_REQUIRED',
+          entityType: 'USER',
+          entityId: user.id,
+          after: { ip: meta.ip },
+        });
+      });
+
+      return { requires2FA: true, tempToken };
+    }
+
+    // Для остальных ролей (CLIENT, LAWYER, FIRM) оставляем стандартный вход
     return this.txContext.run(this.prisma, async () => {
       const tokens = await this.generateTokens(user.id, user.role);
 
@@ -426,5 +447,88 @@ export class AuthService {
     // Базовый секрет + текущий хэш пароля (или дата создания, если пароля еще нет)
     const baseSecret = process.env.JWT_RESET_SECRET || 'super-secret-reset-key';
     return `${baseSecret}-${user.passwordHash || user.createdAt.getTime()}`;
+  }
+
+    /**
+   * МЕТОДЫ ДЛЯ АВТОРИЗАЦИИ АДМИНА
+   */
+  async setup2FA(tempToken: string) {
+    const decoded = this.jwtService.decode(tempToken) as any;
+    if (!decoded || decoded.type !== '2fa-temp') {
+      throw new UnauthorizedException('Недействительный временный токен');
+    }
+
+    const user = await this.prisma.user.findUnique({ where: { id: decoded.sub } });
+    if (!user) throw new BadRequestException('Пользователь не найден');
+
+    if (user.totpSecret) {
+      throw new ConflictException('2FA уже настроена для данного аккаунта');
+    }
+
+    // Генерируем секрет через speakeasy
+    const secretData = speakeasy.generateSecret({ name: `LegalTrack (${user.email})` });
+    const secret = secretData.base32;
+    const otpauthUrl = secretData.otpauth_url;
+
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: { totpSecret: secret },
+    });
+
+    const qrCodeDataUrl = await qrcode.toDataURL(otpauthUrl || '');
+
+    return { secret, qrCodeDataUrl };
+  }
+
+  async verify2FA(tempToken: string, code: string) {
+    const decoded = this.jwtService.decode(tempToken) as any;
+    if (!decoded || decoded.type !== '2fa-temp') {
+      throw new UnauthorizedException('Недействительный временный токен');
+    }
+
+    try {
+      this.jwtService.verify(tempToken); // Проверяем подпись и срок действия (5 минут)
+    } catch (e) {
+      throw new UnauthorizedException('Время действия токена истекло');
+    }
+
+    const user = await this.prisma.user.findUnique({ where: { id: decoded.sub } });
+    if (!user || !user.totpSecret) {
+      throw new BadRequestException('2FA не настроена');
+    }
+
+    // Проверяем 6-значный код через speakeasy
+    const isValid = speakeasy.totp.verify({
+      secret: user.totpSecret,
+      encoding: 'base32',
+      token: code,
+    });
+
+    if (!isValid) {
+      await this.txContext.run(this.prisma, async () => {
+        await this.audit.record({
+          action: 'LOGIN_2FA_FAILED',
+          entityType: 'USER',
+          entityId: user.id,
+        });
+      });
+      throw new UnauthorizedException('Неверный код 2FA');
+    }
+
+    const meta = this.reqContext.current || { ip: 'unknown', userAgent: 'unknown' };
+
+    // Код верный — выдаем боевые токены
+    return this.txContext.run(this.prisma, async () => {
+      const tokens = await this.generateTokens(user.id, user.role);
+
+      await this.audit.record({
+        action: 'LOGIN_SUCCESS',
+        entityType: 'USER',
+        entityId: user.id,
+        after: { ip: meta.ip, userAgent: meta.userAgent, method: '2FA' },
+      });
+
+      return tokens;
+    });
   }
 }

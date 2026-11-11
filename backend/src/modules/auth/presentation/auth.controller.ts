@@ -6,6 +6,7 @@ import { RegisterClientDto, RegisterLawyerDto, RegisterFirmDto } from '../dto/re
 import { Public } from '../../../common/decorators/public.decorator';
 import { LoginDto, RefreshDto } from '../dto/login.dto';
 import { ForgotPasswordDto, ResetPasswordDto } from "../dto/password.dto";
+import { Setup2FaDto, Verify2FaDto } from '../dto/totp.dto';
 
 @Public()
 @UseGuards(ThrottlerGuard)
@@ -73,5 +74,19 @@ export class AuthController {
   @Post('set-password')
   async setPassword(@Body() dto: ResetPasswordDto) {
     return this.authService.setPassword(dto);
+  }
+
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  @HttpCode(HttpStatus.OK)
+  @Post('2fa/setup')
+  async setup2FA(@Body() dto: Setup2FaDto) {
+    return this.authService.setup2FA(dto.tempToken);
+  }
+
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  @HttpCode(HttpStatus.OK)
+  @Post('2fa/verify')
+  async verify2FA(@Body() dto: Verify2FaDto) {
+    return this.authService.verify2FA(dto.tempToken, dto.code);
   }
 }
