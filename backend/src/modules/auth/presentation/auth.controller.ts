@@ -4,6 +4,7 @@ import { AuthService } from '../application/auth.service';
 import { RegisterClientDto, RegisterLawyerDto, RegisterFirmDto } from '../dto/register.dto';
 import { Public } from '../../../common/decorators/public.decorator';
 import { LoginDto, RefreshDto } from '../dto/login.dto';
+import { ForgotPasswordDto, ResetPasswordDto } from "../dto/password.dto";
 
 @Public()
 @Controller('auth')
@@ -45,5 +46,23 @@ export class AuthController {
   @Post('logout')
   async logout(@Body() dto: RefreshDto) {
     return this.authService.logout(dto.refreshToken);
+  }
+
+  @HttpCode(HttpStatus.OK)
+  @Post('password/forgot')
+  async forgotPassword(@Body() dto: ForgotPasswordDto) {
+    return this.authService.forgotPassword(dto);
+  }
+
+  @HttpCode(HttpStatus.OK)
+  @Post('password/reset')
+  async resetPassword(@Body() dto: ResetPasswordDto) {
+    return this.authService.resetPassword(dto);
+  }
+
+  @HttpCode(HttpStatus.OK)
+  @Post('set-password')
+  async setPassword(@Body() dto: ResetPasswordDto) {
+    return this.authService.setPassword(dto);
   }
 }

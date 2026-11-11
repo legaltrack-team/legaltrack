@@ -12,6 +12,7 @@ import { UnauthorizedException, ForbiddenException } from '@nestjs/common';
 import { v7 as uuidv7 } from 'uuid';
 import * as crypto from 'crypto';
 import { LoginDto, RefreshDto } from '../dto/login.dto';
+import { ForgotPasswordDto, ResetPasswordDto } from "../dto/password.dto";
 
 @Injectable()
 export class AuthService {
@@ -321,5 +322,109 @@ export class AuthService {
 
   private hashToken(token: string): string {
     return crypto.createHash('sha256').update(token).digest('hex');
+  }
+
+  /**
+   * СЛОЙ БИЗНЕС-ЛОГИКИ СБРОСА ПАРОЛЯ
+   */
+  async forgotPassword(dto: ForgotPasswordDto) {
+    const user = await this.prisma.user.findUnique({ where: { email: dto.email } });
+
+    // В целях безопасности не выдаем ошибку, если email не найден (чтобы не раскрывать базу)
+    if (!user) return { success: true };
+
+    // Генерируем одноразовый JWT для сброса
+    const secret = this.getResetSecret(user);
+    const token = this.jwtService.sign(
+      { sub: user.id, purpose: 'reset' },
+      { secret, expiresIn: '1h' } // Ссылка живет 1 час
+    );
+
+    await this.txContext.run(this.prisma, async () => {
+      await this.audit.record({
+        action: 'PASSWORD_RESET_REQUESTED',
+        entityType: 'USER',
+        entityId: user.id,
+        after: { email: user.email },
+      });
+    });
+
+    // TODO: (S1-BE-09) Вызов NotificationService для отправки email.
+    // Пока возвращаем токен прямо в ответе для удобства тестирования в Postman.
+    return { success: true, resetTokenForTesting: token };
+  }
+
+  async resetPassword(dto: ResetPasswordDto) {
+    // 1. Декодируем токен без проверки подписи, чтобы достать ID пользователя
+    const decoded = this.jwtService.decode(dto.token) as any;
+    if (!decoded || !decoded.sub || decoded.purpose !== 'reset') {
+      throw new BadRequestException('Недействительный токен');
+    }
+
+    const user = await this.prisma.user.findUnique({ where: { id: decoded.sub } });
+    if (!user) throw new BadRequestException('Пользователь не найден');
+
+    // 2. Проверяем подпись с использованием УНИКАЛЬНОГО секрета (базовый секрет + старый хэш)
+    try {
+      this.jwtService.verify(dto.token, { secret: this.getResetSecret(user) });
+    } catch (e) {
+      throw new BadRequestException('Токен недействителен или уже был использован');
+    }
+
+    const passwordHash = await argon2.hash(dto.newPassword);
+
+    return this.txContext.run(this.prisma, async () => {
+      await this.prisma.user.update({
+        where: { id: user.id },
+        data: { passwordHash },
+      });
+
+      await this.audit.record({
+        action: 'PASSWORD_RESET_SUCCESS',
+        entityType: 'USER',
+        entityId: user.id,
+      });
+
+      return { success: true };
+    });
+  }
+
+  async setPassword(dto: ResetPasswordDto) {
+    // Логика установки пароля (например, при приглашении админом) идентична сбросу,
+    // но мы пишем другой экшен в аудит
+    const decoded = this.jwtService.decode(dto.token) as any;
+    if (!decoded || !decoded.sub) throw new BadRequestException('Недействительный токен');
+
+    const user = await this.prisma.user.findUnique({ where: { id: decoded.sub } });
+    if (!user) throw new BadRequestException('Пользователь не найден');
+
+    try {
+      this.jwtService.verify(dto.token, { secret: this.getResetSecret(user) });
+    } catch (e) {
+      throw new BadRequestException('Токен недействителен или уже был использован');
+    }
+
+    const passwordHash = await argon2.hash(dto.newPassword);
+
+    return this.txContext.run(this.prisma, async () => {
+      await this.prisma.user.update({
+        where: { id: user.id },
+        data: { passwordHash },
+      });
+
+      await this.audit.record({
+        action: 'PASSWORD_SET_SUCCESS',
+        entityType: 'USER',
+        entityId: user.id,
+      });
+
+      return { success: true };
+    });
+  }
+
+  private getResetSecret(user: any): string {
+    // Базовый секрет + текущий хэш пароля (или дата создания, если пароля еще нет)
+    const baseSecret = process.env.JWT_RESET_SECRET || 'super-secret-reset-key';
+    return `${baseSecret}-${user.passwordHash || user.createdAt.getTime()}`;
   }
 }
