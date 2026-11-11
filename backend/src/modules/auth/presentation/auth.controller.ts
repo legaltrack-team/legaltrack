@@ -3,6 +3,7 @@ import { Controller, Post, Body, HttpCode, HttpStatus } from '@nestjs/common';
 import { AuthService } from '../application/auth.service';
 import { RegisterClientDto, RegisterLawyerDto, RegisterFirmDto } from '../dto/register.dto';
 import { Public } from '../../../common/decorators/public.decorator';
+import { LoginDto, RefreshDto } from '../dto/login.dto';
 
 @Public()
 @Controller('auth')
@@ -26,5 +27,23 @@ export class AuthController {
   @Post('verify-email')
   async verifyEmail(@Body() dto: { email: string, code: string }) {
     return this.authService.verifyEmail(dto.email, dto.code);
+  }
+
+  @HttpCode(HttpStatus.OK)
+  @Post('login')
+  async login(@Body() dto: LoginDto) {
+    return this.authService.login(dto);
+  }
+
+  @HttpCode(HttpStatus.OK)
+  @Post('refresh')
+  async refresh(@Body() dto: RefreshDto) {
+    return this.authService.refresh(dto);
+  }
+
+  @HttpCode(HttpStatus.OK)
+  @Post('logout')
+  async logout(@Body() dto: RefreshDto) {
+    return this.authService.logout(dto.refreshToken);
   }
 }

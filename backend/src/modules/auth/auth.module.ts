@@ -1,9 +1,16 @@
 // path: backend/src/modules/auth/auth.module.ts
 import { Module } from '@nestjs/common';
+import { JwtModule } from '@nestjs/jwt';
 import { AuthController } from './presentation/auth.controller';
 import { AuthService } from './application/auth.service';
 
 @Module({
+  imports: [
+    JwtModule.register({
+      secret: process.env.JWT_ACCESS_SECRET || 'super-secret-access-key',
+      signOptions: { expiresIn: '15m' }, // Access JWT живет 15 минут по ТЗ
+    }),
+  ],
   controllers: [AuthController],
   providers: [AuthService],
   exports: [AuthService],

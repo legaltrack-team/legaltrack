@@ -7,6 +7,11 @@ import { TransactionContext } from '../../../database/transaction.context';
 import { generateClientCode } from '../../../common/utils/client-code.util';
 import * as argon2 from 'argon2';
 import { RegisterClientDto, RegisterLawyerDto, RegisterFirmDto } from '../dto/register.dto';
+import { JwtService } from '@nestjs/jwt';
+import { UnauthorizedException, ForbiddenException } from '@nestjs/common';
+import { v7 as uuidv7 } from 'uuid';
+import * as crypto from 'crypto';
+import { LoginDto, RefreshDto } from '../dto/login.dto';
 
 @Injectable()
 export class AuthService {
@@ -14,9 +19,13 @@ export class AuthService {
     private prisma: PrismaService,
     private audit: AuditService,
     private txContext: TransactionContext,
-    private reqContext: RequestContext
+    private reqContext: RequestContext,
+    private jwtService: JwtService,
   ) {}
 
+    /**
+   * СЛОЙ БИЗНЕС-ЛОГИКИ РЕГИСТРАЦИИ
+   */
   async registerClient(dto: RegisterClientDto) {
     return this.txContext.run(this.prisma, async () => {
       await this.checkUserExists(dto.email);
@@ -162,5 +171,155 @@ export class AuthService {
         userAgent: meta?.userAgent ?? 'unknown',
       },
     });
+  }
+
+  /**
+   * СЛОЙ БИЗНЕС-ЛОГИКИ АВТОРИЗАЦИИ
+   */
+  async login(dto: LoginDto) {
+    const user = await this.prisma.user.findUnique({ where: { email: dto.email } });
+    const meta = this.reqContext.current || { ip: 'unknown', userAgent: 'unknown' };
+
+    if (!user) {
+      await this.txContext.run(this.prisma, async () => {
+        await this.audit.record({
+          action: 'LOGIN_FAILED',
+          entityType: 'USER',
+          after: { reason: 'User not found', email: dto.email },
+        });
+      });
+      throw new UnauthorizedException('Неверные учетные данные');
+    }
+
+    if (user.status === 'BLOCKED' || user.status === 'ANONYMIZED') {
+      await this.txContext.run(this.prisma, async () => {
+        await this.audit.record({
+          action: 'LOGIN_FAILED',
+          entityType: 'USER',
+          entityId: user.id,
+          after: { reason: 'Status is ' + user.status },
+        });
+      });
+      throw new ForbiddenException('Доступ запрещен');
+    }
+
+    const isPasswordValid = user.passwordHash ? await argon2.verify(user.passwordHash, dto.password) : false;
+
+    if (!isPasswordValid) {
+      await this.txContext.run(this.prisma, async () => {
+        await this.audit.record({
+          action: 'LOGIN_FAILED',
+          entityType: 'USER',
+          entityId: user.id,
+          after: { reason: 'Invalid password' },
+        });
+      });
+      throw new UnauthorizedException('Неверные учетные данные');
+    }
+
+    // Успешный вход: генерируем токены и пишем аудит в одной транзакции
+    return this.txContext.run(this.prisma, async () => {
+      const tokens = await this.generateTokens(user.id, user.role);
+
+      await this.audit.record({
+        action: 'LOGIN_SUCCESS',
+        entityType: 'USER',
+        entityId: user.id,
+        after: { ip: meta.ip, userAgent: meta.userAgent },
+      });
+
+      return tokens;
+    });
+  }
+
+  async refresh(dto: RefreshDto) {
+    const tokenHash = this.hashToken(dto.refreshToken);
+
+    const storedToken = await this.prisma.refreshToken.findUnique({
+      where: { tokenHash },
+      include: { user: true },
+    });
+
+    if (!storedToken) {
+      throw new UnauthorizedException('Недействительный токен');
+    }
+
+    if (storedToken.revokedAt) {
+      // REUSE DETECTION: Токен уже был отозван. Сжигаем всё семейство в транзакции.
+      await this.txContext.run(this.prisma, async () => {
+        await this.prisma.refreshToken.updateMany({
+          where: { familyId: storedToken.familyId },
+          data: { revokedAt: new Date() },
+        });
+
+        await this.audit.record({
+          action: 'SECURITY_ALERT_TOKEN_REUSE',
+          entityType: 'USER',
+          entityId: storedToken.userId,
+          after: { familyId: storedToken.familyId },
+        });
+      });
+      throw new UnauthorizedException('Обнаружено повторное использование токена. Требуется повторная авторизация.');
+    }
+
+    if (new Date() > storedToken.expiresAt) {
+      throw new UnauthorizedException('Срок действия токена истек');
+    }
+
+    if (storedToken.user.status === 'BLOCKED' || storedToken.user.status === 'ANONYMIZED') {
+      throw new ForbiddenException('Пользователь заблокирован');
+    }
+
+    // Ротация: отзываем старый токен и выдаем новый в одной транзакции
+    return this.txContext.run(this.prisma, async () => {
+      await this.prisma.refreshToken.update({
+        where: { id: storedToken.id },
+        data: { revokedAt: new Date() },
+      });
+
+      return this.generateTokens(storedToken.userId, storedToken.user.role, storedToken.familyId);
+    });
+  }
+
+  async logout(refreshToken: string) {
+    const tokenHash = this.hashToken(refreshToken);
+
+    return this.txContext.run(this.prisma, async () => {
+      await this.prisma.refreshToken.updateMany({
+        where: { tokenHash, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+      return { success: true };
+    });
+  }
+
+  // --- Вспомогательные методы для токенов ---
+
+  private async generateTokens(userId: string, role: string, familyId?: string) {
+    // Access JWT
+    const accessToken = this.jwtService.sign({ sub: userId, role });
+
+    // Refresh Token (Обычная криптографическая строка, НЕ JWT)
+    const refreshToken = crypto.randomBytes(32).toString('hex');
+    const tokenHash = this.hashToken(refreshToken);
+
+    const actualFamilyId = familyId || uuidv7();
+    const expiresAt = new Date();
+    expiresAt.setDate(expiresAt.getDate() + 30); // Refresh живет 30 дней
+
+    await this.prisma.refreshToken.create({
+      data: {
+        userId,
+        familyId: actualFamilyId,
+        tokenHash,
+        expiresAt,
+      },
+    });
+
+    return { accessToken, refreshToken };
+  }
+
+  private hashToken(token: string): string {
+    return crypto.createHash('sha256').update(token).digest('hex');
   }
 }
