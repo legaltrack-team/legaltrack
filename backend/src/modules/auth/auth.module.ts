@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { AuthController } from './presentation/auth.controller';
 import { AuthService } from './application/auth.service';
+import { AdminSeedService } from './application/admin-seed.service';
 
 @Module({
   imports: [
@@ -12,7 +13,7 @@ import { AuthService } from './application/auth.service';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService],
+  providers: [AuthService, AdminSeedService],
   exports: [AuthService],
 })
 export class AuthModule {}

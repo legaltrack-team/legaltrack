@@ -49,8 +49,11 @@ import { CaslModule } from './common/policies/casl.module';
     }),
     ThrottlerModule.forRoot({
       throttlers: [
-        { name: 'short', ttl: 1000, limit: 3 },
-        { name: 'medium', ttl: 10000, limit: 20 },
+        {
+          name: 'default',
+          ttl: 60000,  // 60 секунд
+          limit: 100,  // Глобальный лимит: 100 запросов в минуту для всего API
+        },
       ],
       // Создаем экземпляр Redis и передаем его в хранилище
       storage: new ThrottlerStorageRedisService(new Redis('redis://localhost:6379')),
