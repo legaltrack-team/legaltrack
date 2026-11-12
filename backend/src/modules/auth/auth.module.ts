@@ -4,6 +4,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { AuthController } from './presentation/auth.controller';
 import { AuthService } from './application/auth.service';
 import { AdminSeedService } from './application/admin-seed.service';
+import { NotificationsModule } from '../notifications/notifications.module';
 
 @Module({
   imports: [
@@ -11,6 +12,7 @@ import { AdminSeedService } from './application/admin-seed.service';
       secret: process.env.JWT_ACCESS_SECRET || 'super-secret-access-key',
       signOptions: { expiresIn: '15m' }, // Access JWT живет 15 минут по ТЗ
     }),
+    NotificationsModule,
   ],
   controllers: [AuthController],
   providers: [AuthService, AdminSeedService],

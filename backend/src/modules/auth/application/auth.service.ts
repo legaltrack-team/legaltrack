@@ -15,6 +15,7 @@ import { LoginDto, RefreshDto } from '../dto/login.dto';
 import { ForgotPasswordDto, ResetPasswordDto } from "../dto/password.dto";
 import * as speakeasy from 'speakeasy';
 import * as qrcode from 'qrcode';
+import { NotificationsService } from '../../notifications/notifications.service';
 
 @Injectable()
 export class AuthService {
@@ -24,6 +25,7 @@ export class AuthService {
     private txContext: TransactionContext,
     private reqContext: RequestContext,
     private jwtService: JwtService,
+    private notificationsService: NotificationsService,
   ) {}
 
     /**
@@ -57,6 +59,9 @@ export class AuthService {
         after: { email: user.email, role: user.role, clientCode },
       });
 
+      // Временно отправляем код '0000', пока не реализуем генерацию кодов в БД
+      await this.notificationsService.sendEmailConfirmation(user.email, '0000');
+
       return { id: user.id, email: user.email, clientCode };
     });
   }
@@ -89,6 +94,9 @@ export class AuthService {
         entityId: user.id,
         after: { email: user.email, role: user.role, verificationStatus: user.lawyerProfile?.verificationStatus },
       });
+
+      // Временно отправляем код '0000', пока не реализуем генерацию кодов в БД
+      await this.notificationsService.sendEmailConfirmation(user.email, '0000');
 
       return { id: user.id, email: user.email, status: user.lawyerProfile?.verificationStatus };
     });
@@ -125,6 +133,9 @@ export class AuthService {
         entityId: user.id,
         after: { email: user.email, role: user.role, verificationStatus: user.ownedFirm?.verificationStatus },
       });
+
+      // Временно отправляем код '0000', пока не реализуем генерацию кодов в БД
+      await this.notificationsService.sendEmailConfirmation(user.email, '0000');
 
       return { id: user.id, email: user.email, status: user.ownedFirm?.verificationStatus };
     });
@@ -370,8 +381,10 @@ export class AuthService {
       });
     });
 
-    // TODO: (S1-BE-09) Вызов NotificationService для отправки email.
-    // Пока возвращаем токен прямо в ответе для удобства тестирования в Postman.
+    // Отправляем реальное письмо
+    await this.notificationsService.sendPasswordReset(user.email, token);
+
+    // Оставляем возврат токена для Postman на время разработки, но письмо уже ушло
     return { success: true, resetTokenForTesting: token };
   }
 
