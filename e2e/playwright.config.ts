@@ -8,6 +8,8 @@ import { config } from './src/config';
  */
 export default defineConfig({
   testDir: './tests',
+  // UI-тесты запускаются отдельным конфигом playwright.ui.config.ts
+  testIgnore: ['**/ui/**'],
   fullyParallel: false,
   workers: 1,
   retries: process.env.CI ? 1 : 0,

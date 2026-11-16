@@ -23,6 +23,9 @@ export interface AuthStore {
   runId: string;
   createdAt: string;
   accounts: Partial<Record<Role, Account>>;
+  /** Временный токен админа из login (живёт 5 минут) — для проверок /auth/2fa. */
+  adminTempToken?: string;
+  adminTempIssuedAt?: string;
   adminTotpSecret?: string;
   warnings: string[];
 }

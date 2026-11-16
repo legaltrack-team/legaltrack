@@ -44,6 +44,9 @@ const baseURL = stripTrailingSlashes(
 export const config = {
   baseURL,
   apiPrefix: '/api/v1',
+  frontendURL: stripTrailingSlashes(
+    process.env.E2E_FRONTEND_URL || 'http://localhost:5173',
+  ),
   runId:
     process.env.E2E_RUN_ID ||
     `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,

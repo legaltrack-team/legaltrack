@@ -106,3 +106,22 @@
   чтобы не падать на этой инфраструктурной проблеме.
 
 
+
+## 12. `resetTokenForTesting` отдаётся в ответе API
+
+- `backend/src/modules/auth/application/auth.service.ts:390-395` —
+  `POST /auth/password/forgot` возвращает `resetTokenForTesting` в JSON.
+- В production это позволяет любому, кто знает email, получить токен сброса
+  (письмо при этом тоже уходит). Нужно отдавать токен только в
+  `NODE_ENV !== 'production'`/тестах или убрать после отладки.
+- Auth-тесты используют этот токен для позитивного reset-кейса; после
+  исправления BE нужно брать токен из Mailpit/письма.
+
+## 13. Выход из системы не пишется в аудит
+
+- `backend/src/modules/auth/application/auth.service.ts:337-347` — `logout()`
+  отзывает refresh-токен, но `audit.record()` не вызывает.
+- ТЗ §6 требует логировать «вход/выход и неудачные попытки». Сейчас в
+  `audit_log` есть `LOGIN_SUCCESS`/`LOGIN_FAILED`, но нет `LOGOUT`.
+- Auth-тест `POST /auth/logout...` проверяет только отзыв refresh; проверку
+  записи аудита нужно добавить после исправления BE.
