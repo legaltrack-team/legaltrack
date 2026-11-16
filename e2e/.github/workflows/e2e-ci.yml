@@ -1,8 +1,8 @@
-name: E2E API (access matrix + audit)
+name: E2E (auth, access matrix, audit, UI)
 
 # ВНИМАНИЕ: GitHub читает workflow только из .github/workflows в КОРНЕ репозитория.
 # Этот файл лежит в e2e/.github/workflows и потому не запускается. При переносе
-# в корень пути working-directory/cache-dependency-path уже настроены на e2e/.
+# в корень пути working-directory уже настроены на e2e/ и frontend/.
 
 on:
   push:
@@ -14,7 +14,7 @@ on:
 jobs:
   api:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: e2e
@@ -26,19 +26,19 @@ jobs:
         with:
           node-version: 22
 
-      - name: Install dependencies
+      - name: Install e2e dependencies
         run: npm install --no-audit --no-fund
 
       - name: Typecheck
         run: npm run typecheck
 
-      - name: List tests (collect without backend)
+      - name: List API tests (collect without backend)
         run: npx playwright test --list
 
-      # Полный прогон требует доступного стенда. Включается секретом E2E_BASE_URL.
+      # Полный API-прогон требует доступного стенда. Включается секретом E2E_BASE_URL.
       - name: Run API tests
         if: ${{ secrets.E2E_BASE_URL != '' }}
-        run: npm test
+        run: npm run test:api
         env:
           E2E_BASE_URL: ${{ secrets.E2E_BASE_URL }}
           E2E_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
@@ -51,6 +51,44 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: playwright-report
+          name: playwright-report-api
           path: e2e/playwright-report/
+          retention-days: 14
+
+  ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install e2e dependencies
+        working-directory: e2e
+        run: npm install --no-audit --no-fund
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Install Chromium
+        working-directory: e2e
+        run: npx playwright install --with-deps chromium
+
+      # UI-тесты не требуют backend: регистрация в S1 валидируется на клиенте.
+      - name: Run UI tests
+        working-directory: e2e
+        run: npm run test:ui
+        env:
+          CI: true
+          E2E_FRONTEND_URL: http://localhost:5173
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report-ui
+          path: e2e/playwright-report-ui/
           retention-days: 14

@@ -1,13 +1,17 @@
 {
   "name": "legaltrack-e2e",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
-  "description": "E2E API tests: access matrix (TZ v2.1 §2.2), IDOR (404/403) and audit log (TZ §6, §12)",
+  "description": "E2E API + UI tests for LegalTrack: auth, access matrix, IDOR, audit (TZ v2.1)",
   "scripts": {
     "test": "playwright test",
+    "test:api": "playwright test",
+    "test:ui": "playwright test --config playwright.ui.config.ts",
+    "test:all": "npm run test:api && npm run test:ui",
     "test:matrix": "playwright test tests/access-matrix.spec.ts",
     "test:idor": "playwright test tests/idor.spec.ts",
     "test:audit": "playwright test tests/audit.spec.ts",
+    "test:auth": "playwright test tests/auth.spec.ts",
     "test:list": "playwright test --list",
     "typecheck": "tsc --noEmit",
     "report": "playwright show-report"

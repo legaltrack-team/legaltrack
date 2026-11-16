@@ -12,5 +12,5 @@
     "types": ["node"],
     "baseUrl": "."
   },
-  "include": ["src/**/*.ts", "tests/**/*.ts", "global-setup.ts", "playwright.config.ts"]
+  "include": ["src/**/*.ts", "tests/**/*.ts", "global-setup.ts", "playwright.config.ts", "playwright.ui.config.ts"]
 }

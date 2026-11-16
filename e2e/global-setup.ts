@@ -77,10 +77,18 @@ async function readAdminTotpSecretFromDb(email: string): Promise<string | undefi
   }
 }
 
+interface AdminFixture {
+  account: Account;
+  /** Живёт 5 минут; нужен auth-тестам для /auth/2fa/setup и /auth/2fa/verify. */
+  tempToken?: string;
+  tempIssuedAt?: string;
+  totpSecret?: string;
+}
+
 async function obtainAdmin(
   api: APIRequestContext,
   warnings: string[],
-): Promise<Account | undefined> {
+): Promise<AdminFixture | undefined> {
   const canUseAdminApi = async (token: string): Promise<boolean> => {
     const response = await api.get(apiPath('/admin/verifications'), {
       headers: { Accept: 'application/json', 'User-Agent': 'LegalTrack-E2E/1.0', Authorization: `Bearer ${token}` },
@@ -92,11 +100,13 @@ async function obtainAdmin(
   if (config.admin.token) {
     if (await canUseAdminApi(config.admin.token)) {
       return {
-        role: 'ADMIN',
-        email: config.admin.email || 'env:E2E_ADMIN_TOKEN',
-        password: '',
-        userId: '',
-        accessToken: config.admin.token,
+        account: {
+          role: 'ADMIN',
+          email: config.admin.email || 'env:E2E_ADMIN_TOKEN',
+          password: '',
+          userId: '',
+          accessToken: config.admin.token,
+        },
       };
     }
     warnings.push('E2E_ADMIN_TOKEN задан, но GET /admin/verifications вернул не 200 — токен пропущен.');
@@ -122,10 +132,14 @@ async function obtainAdmin(
 
   let accessToken: string | undefined;
   let refreshToken: string | undefined;
+  let tempToken: string | undefined;
+  let tempIssuedAt: string | undefined;
+  let secret: string | undefined;
 
   if (loginResponse.body?.requires2FA) {
-    const tempToken: string = loginResponse.body.tempToken;
-    let secret = config.admin.totpSecret || undefined;
+    tempToken = loginResponse.body.tempToken;
+    tempIssuedAt = new Date().toISOString();
+    secret = config.admin.totpSecret || undefined;
 
     if (!secret) {
       const setup = await call(api, 'POST', '/auth/2fa/setup', { tempToken });
@@ -177,12 +191,17 @@ async function obtainAdmin(
   }
 
   return {
-    role: 'ADMIN',
-    email: config.admin.email,
-    password: config.admin.password,
-    userId: '',
-    accessToken,
-    refreshToken,
+    account: {
+      role: 'ADMIN',
+      email: config.admin.email,
+      password: config.admin.password,
+      userId: '',
+      accessToken,
+      refreshToken,
+    },
+    tempToken,
+    tempIssuedAt,
+    totpSecret: secret,
   };
 }
 
@@ -195,6 +214,7 @@ export default async function globalSetup(): Promise<void> {
 
   const warnings: string[] = [];
   const accounts: Partial<Record<Role, Account>> = {};
+  let adminFixture: AdminFixture | undefined;
 
   try {
     const health = await api.get(absoluteUrl('/health'));
@@ -235,8 +255,8 @@ export default async function globalSetup(): Promise<void> {
       };
     }
 
-    const admin = await obtainAdmin(api, warnings);
-    if (admin) accounts.ADMIN = admin;
+    adminFixture = await obtainAdmin(api, warnings);
+    if (adminFixture) accounts.ADMIN = adminFixture.account;
   } finally {
     await api.dispose();
   }
@@ -245,7 +265,9 @@ export default async function globalSetup(): Promise<void> {
     runId: config.runId,
     createdAt: new Date().toISOString(),
     accounts,
-    adminTotpSecret: config.admin.totpSecret || undefined,
+    adminTempToken: adminFixture?.tempToken,
+    adminTempIssuedAt: adminFixture?.tempIssuedAt,
+    adminTotpSecret: adminFixture?.totpSecret,
     warnings,
   };
   writeStore(store);
