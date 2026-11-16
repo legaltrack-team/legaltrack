@@ -1,14 +1,22 @@
 {
   "name": "legaltrack-e2e",
-  "version": "1.0.0",
-  "description": "E2E & API Access Matrix Data-Driven Tests for LegalTrack",
+  "version": "1.1.0",
+  "private": true,
+  "description": "E2E API tests: access matrix (TZ v2.1 §2.2), IDOR (404/403) and audit log (TZ §6, §12)",
   "scripts": {
     "test": "playwright test",
-    "test:ui": "playwright test --ui",
+    "test:matrix": "playwright test tests/access-matrix.spec.ts",
+    "test:idor": "playwright test tests/idor.spec.ts",
+    "test:audit": "playwright test tests/audit.spec.ts",
+    "test:list": "playwright test --list",
+    "typecheck": "tsc --noEmit",
     "report": "playwright show-report"
   },
   "devDependencies": {
-    "@playwright/test": "^1.40.0",
-    "typescript": "^5.0.0"
+    "@playwright/test": "^1.49.0",
+    "@types/node": "^22.10.0",
+    "@types/pg": "^8.11.10",
+    "pg": "^8.13.1",
+    "typescript": "^5.7.2"
   }
 }
