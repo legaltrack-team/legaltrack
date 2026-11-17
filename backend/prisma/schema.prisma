@@ -99,6 +99,7 @@ model CaseType {
   isActive       Boolean @default(true) @map("is_active")
 
   practiceArea PracticeArea @relation(fields: [practiceAreaId], references: [id])
+  templates      ProcessTemplate[]
 
   @@index([practiceAreaId])
   @@map("case_types")
@@ -217,6 +218,38 @@ model AuditLog {
   @@map("audit_log")
 }
 
+model ProcessTemplate {
+  id              String                 @id @default(uuid(7)) @db.Uuid
+  caseTypeId      String                 @db.Uuid @map("case_type_id")
+  caseType        CaseType               @relation(fields: [caseTypeId], references: [id])
+  title           String
+  authorType      TemplateAuthorType     @map("author_type")
+  authorId        String?                @map("author_id")
+  status          TemplateStatus         @default(DRAFT)
+  isPublic        Boolean                @default(false) @map("is_public")
+  version         Int                    @default(1)
+  parentTemplateId String?               @map("parent_template_id")
+  reviewComment   String?                @map("review_comment")
+  createdAt       DateTime               @default(now()) @map("created_at")
+  updatedAt       DateTime               @updatedAt      @map("updated_at")
+
+  stages          ProcessTemplateStage[]
+
+  @@map("process_templates")
+}
+
+model ProcessTemplateStage {
+  id                 String          @id @default(uuid(7)) @db.Uuid
+  templateId         String          @db.Uuid @map("template_id")
+  template           ProcessTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  order              Int
+  title              String
+  clientDescription  String          @db.Text @map("client_description")
+  typicalDurationDays Int?           @map("typical_duration_days")
+
+  @@map("process_template_stage")
+}
+
 // Enums
 enum UserRole {
   CLIENT
@@ -274,4 +307,17 @@ enum ActorType {
   SYSTEM
 
   @@map("actor_type")
+}
+
+enum TemplateAuthorType {
+  SYSTEM
+  USER
+  FIRM
+}
+
+enum TemplateStatus {
+  DRAFT
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
 }
