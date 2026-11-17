@@ -1,5 +1,5 @@
 import { Module, MiddlewareConsumer, NestModule } from '@nestjs/common';
-import { APP_INTERCEPTOR } from '@nestjs/core';
+import { APP_INTERCEPTOR, APP_GUARD } from '@nestjs/core';
 import { ContextModule } from './common/context/context.module';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { ThrottlerStorageRedisService } from '@nest-lab/throttler-storage-redis';
@@ -30,6 +30,9 @@ import { RequestContext } from './common/context/request.context';
 import { AuditInterceptor } from './common/interceptors/audit.interceptor';
 import { RequestContextMiddleware } from './common/middlewares/request-context.middleware';
 import { CaslModule } from './common/policies/casl.module';
+import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
+import { RolesGuard } from './common/guards/roles.guard';
+
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -83,10 +86,18 @@ import { CaslModule } from './common/policies/casl.module';
   controllers: [],
   providers: [
     RequestContext,
-    {
-      provide: APP_INTERCEPTOR,
-      useClass: AuditInterceptor,
-    },
+      {
+        provide: APP_GUARD,
+        useClass: JwtAuthGuard, // 1. Извлекает токен и кладет данные в req.user
+      },
+      {
+        provide: APP_GUARD,
+        useClass: RolesGuard,   // 2. Сверяет req.user.role с @Roles()
+      },
+      {
+        provide: APP_INTERCEPTOR,
+        useClass: AuditInterceptor,
+      },
   ],
 })
 export class AppModule implements NestModule {
