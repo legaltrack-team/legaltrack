@@ -25,15 +25,24 @@ function statePanel(container, messages, onRetry) {
   retry.type = 'button';
   retry.className = 'action';
   retry.textContent = 'Повторить';
-  retry.addEventListener('click', onRetry);
+  retry.addEventListener('click', () => {
+    onRetry();
+    const target = container === main ? stateSelect : container.querySelector('button');
+    target.focus();
+  });
+  const announcement = document.createElement('div');
+  announcement.className = 'visually-hidden';
+  announcement.setAttribute('role', 'status');
+  container.after(announcement);
+  if (container.tagName === 'DIALOG') container.append(announcement);
   panel.append(heading, retry);
   container.append(panel);
 
   return (state) => {
     panel.hidden = state === 'ready';
     panel.dataset.state = state;
-    heading.setAttribute('role', state === 'error' ? 'alert' : 'status');
     heading.textContent = messages[['loading', 'empty', 'error'].indexOf(state)] ?? '';
+    announcement.textContent = heading.textContent;
     retry.hidden = state !== 'error';
   };
 }
@@ -91,7 +100,9 @@ form?.addEventListener('submit', (event) => {
   event.preventDefault();
   changeState('loading');
   window.setTimeout(() => {
-    if (stateSelect.value === 'loading') changeState('error');
+    if (stateSelect.value !== 'loading') return;
+    changeState('error');
+    main.querySelector('.state-panel button').focus();
   }, 650);
 });
 

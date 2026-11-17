@@ -4,6 +4,7 @@ body{margin:0}
 a{color:#8C1D3A}a:hover{color:#6E1530}
 
 body{font-family:Inter,system-ui,sans-serif}</style><link rel="stylesheet" href="hi-fi.css"><script src="hi-fi.js" defer></script></head><body data-screen="ClientCases">
+<a class="skip-link" href="#main-content">К основному содержанию</a>
 
 <div style="position: relative; min-height: 980px; background: #F6F8FA; font-family: Inter, system-ui, sans-serif; color: #1F2328">
 <header style="background: #FFFFFF; border-bottom: 1px solid #D0D7DE">
@@ -17,13 +18,13 @@ body{font-family:Inter,system-ui,sans-serif}</style><link rel="stylesheet" href=
 </nav>
 </div>
 </header>
-<main style="max-width: 1200px; margin: 0 auto; padding: 28px 24px 40px; display: flex; flex-direction: column; gap: 20px">
+<main id="main-content" tabindex="-1" style="max-width: 1200px; margin: 0 auto; padding: 28px 24px 40px; display: flex; flex-direction: column; gap: 20px">
 <h1 style="margin: 0; font-size: 28px; font-weight: 700">Мои дела</h1>
 <section aria-label="Запрос на привязку" style="background: #FFF1E0; border: 1px solid #E8B77A; border-radius: 12px; padding: 16px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px">
 <p style="margin: 0; flex: 1 1 360px; font-size: 15px; line-height: 1.45">Юрист <b>Анна Коваль</b> добавил вас в дело <b>«Оформление алиментов»</b>. Подтвердите, чтобы видеть ход дела и документы.</p>
-<div style="display: flex; gap: 8px">
-<button type="button" style="height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: #8C1D3A; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Подтвердить</button>
-<button type="button" style="height: 44px; padding: 0 18px; border: 1px solid #C9A06B; border-radius: 8px; background: #FFFFFF; color: #1F2328; font: inherit; cursor: pointer">Отклонить</button>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button type="button" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: #8C1D3A; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Подтвердить</button>
+<button type="button" style="min-height: 44px; padding: 0 18px; border: 1px solid #C9A06B; border-radius: 8px; background: #FFFFFF; color: #1F2328; font: inherit; cursor: pointer">Отклонить</button>
 </div>
 </section>
 <div class="case-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px">
@@ -77,17 +78,17 @@ body{font-family:Inter,system-ui,sans-serif}</style><link rel="stylesheet" href=
 <h2 id="case-title" style="margin: 0; font-size: 22px; font-weight: 700">Наследство: оформление квартиры</h2>
 <span style="font-size: 13px; color: #57606A">Принятие наследства · LT-2026-000124 · Юрист: Анна Коваль · Обновлено: 12.11.2026</span>
 </div>
-<button type="button" aria-label="Закрыть" style="width: 44px; height: 44px; border: 0; background: transparent; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center">
+<button type="button" aria-label="Закрыть" style="width: 44px; min-height: 44px; border: 0; background: transparent; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center">
 <svg width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="#1F2328" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
 </button>
 </div>
 <div class="dialog-tabs" role="group" aria-label="Разделы дела" style="display: flex; gap: 4px; border-bottom: 1px solid #D0D7DE; margin-top: 8px">
-<button type="button" aria-pressed="true" style="height: 44px; padding: 0 14px; border: 0; border-bottom: 2px solid #8C1D3A; background: transparent; font: inherit; font-weight: 600; color: #6E1530; cursor: pointer">Этапы</button>
-<button type="button" aria-pressed="false" style="height: 44px; padding: 0 14px; border: 0; background: transparent; font: inherit; color: #3D444D; cursor: pointer">Документы · 4</button>
+<button type="button" aria-pressed="true" style="min-height: 44px; padding: 0 14px; border: 0; border-bottom: 2px solid #8C1D3A; background: transparent; font: inherit; font-weight: 600; color: #6E1530; cursor: pointer">Этапы</button>
+<button type="button" aria-pressed="false" style="min-height: 44px; padding: 0 14px; border: 0; background: transparent; font: inherit; color: #3D444D; cursor: pointer">Документы · 4</button>
 <a href="Chat.html" style="margin-left: auto; align-self: center; font-size: 14px; font-weight: 600; text-decoration: none">Написать юристу →</a>
 </div>
 </div>
-<ol data-stages style="margin: 0; padding: 16px 24px 24px; list-style: none; display: flex; flex-direction: column; overflow: auto">
+<ol data-stages tabindex="0" aria-label="Этапы дела" style="margin: 0; padding: 16px 24px 24px; list-style: none; display: flex; flex-direction: column; overflow: auto">
 
 <li style="display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px">
 <div style="display: flex; flex-direction: column; align-items: center">

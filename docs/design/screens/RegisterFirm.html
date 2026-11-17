@@ -5,13 +5,14 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="hi-fi.css"><script src="hi-fi.js" defer></script>
 </head><body data-screen="RegisterFirm">
+<a class="skip-link" href="#main-content">К основному содержанию</a>
 <header><div class="preview-controls"><a href="index.html">LegalTrack</a><a href="Catalog.html">Юристы и конторы</a></div></header>
-<main class="auth">
+<main id="main-content" tabindex="-1" class="auth">
 <h1>Регистрация конторы</h1>
 <nav class="role-links" aria-label="Тип аккаунта"><a class="action" href="RegisterClient.html">Клиент</a><a class="action" href="RegisterLawyer.html">Частный юрист</a><a class="action" href="RegisterFirm.html" aria-current="page">Контора</a></nav>
 <section class="panel">
 <form>
-<label class="field">Наименование<input type="text" required></label>
+<label class="field">Наименование<input type="text" autocomplete="organization" required></label>
 <label class="field">Email<input type="email" autocomplete="email" required></label>
 <label class="field">Пароль<input type="password" autocomplete="new-password" required></label>
 <label class="field">Вид конторы<select required data-firm-kind><option>Коммерческая организация</option><option>Юридическая консультация коллегии адвокатов</option></select></label>

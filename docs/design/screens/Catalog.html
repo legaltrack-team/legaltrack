@@ -4,6 +4,7 @@ body{margin:0}
 a{color:#8C1D3A}a:hover{color:#6E1530}
 
 body{font-family:Inter,system-ui,sans-serif}</style><link rel="stylesheet" href="hi-fi.css"><script src="hi-fi.js" defer></script></head><body data-screen="Catalog">
+<a class="skip-link" href="#main-content">К основному содержанию</a>
 
 <div style="min-height: 980px; background: #F6F8FA; font-family: Inter, system-ui, sans-serif; color: #1F2328">
 <header style="background: #FFFFFF; border-bottom: 1px solid #D0D7DE">
@@ -18,7 +19,7 @@ body{font-family:Inter,system-ui,sans-serif}</style><link rel="stylesheet" href=
 </div>
 </div>
 </header>
-<main style="max-width: 1200px; margin: 0 auto; padding: 28px 24px 40px; display: flex; flex-direction: column; gap: 20px">
+<main id="main-content" tabindex="-1" style="max-width: 1200px; margin: 0 auto; padding: 28px 24px 40px; display: flex; flex-direction: column; gap: 20px">
 <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px">
 <h1 style="margin: 0; font-size: 28px; font-weight: 700; flex: 1 1 280px">Юристы и конторы</h1>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #57606A; flex: 2 1 360px">Поиск по имени или названию
@@ -28,7 +29,7 @@ body{font-family:Inter,system-ui,sans-serif}</style><link rel="stylesheet" href=
 </span>
 </label>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #57606A; flex: 1 1 200px">Сортировка
-<select style="height: 44px; padding: 0 10px; border: 1px solid #737E89; border-radius: 8px; font: inherit; font-size: 15px; background: #FFFFFF; color: #1F2328">
+<select style="min-height: 44px; padding: 0 10px; border: 1px solid #737E89; border-radius: 8px; font: inherit; font-size: 15px; background: #FFFFFF; color: #1F2328">
 <option>По рейтингу</option><option>По завершённым делам</option><option>Сначала новые</option>
 </select>
 </label>
@@ -60,7 +61,7 @@ body{font-family:Inter,system-ui,sans-serif}</style><link rel="stylesheet" href=
 <label style="display: flex; gap: 10px; align-items: center; font-size: 14px"><input type="checkbox" style="width: 18px; height: 18px"> Хозяйственное</label>
 
 </fieldset>
-<button type="button" style="height: 40px; border: 1px solid #D0D7DE; background: #FFFFFF; border-radius: 8px; font: inherit; font-size: 14px; color: #1F2328; cursor: pointer">Сбросить фильтры</button>
+<button type="button" style="min-height: 44px; border: 1px solid #D0D7DE; background: #FFFFFF; border-radius: 8px; font: inherit; font-size: 14px; color: #1F2328; cursor: pointer">Сбросить фильтры</button>
 </aside>
 <section aria-label="Результаты" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
 <p style="margin: 0; font-size: 14px; color: #57606A">Найдено: 6</p>
@@ -216,9 +217,9 @@ body{font-family:Inter,system-ui,sans-serif}</style><link rel="stylesheet" href=
 
 </div>
 <nav aria-label="Страницы" style="display: flex; gap: 6px; justify-content: center; padding-top: 8px">
-<button type="button" aria-current="page" style="min-width: 44px; height: 44px; border-radius: 8px; border: 0; background: #1F2328; color: #FFFFFF; font: inherit; font-weight: 600">1</button>
-<button type="button" style="min-width: 44px; height: 44px; border-radius: 8px; border: 1px solid #D0D7DE; background: #FFFFFF; font: inherit">2</button>
-<button type="button" style="min-width: 44px; height: 44px; border-radius: 8px; border: 1px solid #D0D7DE; background: #FFFFFF; font: inherit">3</button>
+<button type="button" aria-current="page" style="min-width: 44px; min-height: 44px; border-radius: 8px; border: 0; background: #1F2328; color: #FFFFFF; font: inherit; font-weight: 600">1</button>
+<button type="button" style="min-width: 44px; min-height: 44px; border-radius: 8px; border: 1px solid #D0D7DE; background: #FFFFFF; font: inherit">2</button>
+<button type="button" style="min-width: 44px; min-height: 44px; border-radius: 8px; border: 1px solid #D0D7DE; background: #FFFFFF; font: inherit">3</button>
 </nav>
 </section>
 </div>

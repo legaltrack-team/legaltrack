@@ -4,6 +4,7 @@ body{margin:0}
 a{color:#8C1D3A}a:hover{color:#6E1530}
 
 body{font-family:Inter,system-ui,sans-serif}</style><link rel="stylesheet" href="hi-fi.css"><script src="hi-fi.js" defer></script></head><body data-screen="AdminVerification">
+<a class="skip-link" href="#main-content">К основному содержанию</a>
 
 <div style="min-height: 980px; background: #F6F8FA; font-family: Inter, system-ui, sans-serif; color: #1F2328">
 <header style="background: #1F2328; color: #FFFFFF">
@@ -20,16 +21,16 @@ body{font-family:Inter,system-ui,sans-serif}</style><link rel="stylesheet" href=
 </nav>
 </div>
 </header>
-<main style="max-width: 1240px; margin: 0 auto; padding: 20px 24px 40px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+<main id="main-content" tabindex="-1" style="max-width: 1240px; margin: 0 auto; padding: 20px 24px 40px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
 <section aria-label="Очередь заявок" style="flex: 1 1 340px; max-width: 420px; background: #FFFFFF; border: 1px solid #D0D7DE; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden">
 <div style="padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; border-bottom: 1px solid #E6EAEF">
 <h1 style="margin: 0; font-size: 20px; font-weight: 700">Заявки на проверку</h1>
 <div style="display: flex; gap: 8px">
 <label style="flex: 1; display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #57606A">Заявитель
-<select style="height: 44px; padding: 0 8px; border: 1px solid #737E89; border-radius: 8px; font: inherit; font-size: 14px; background: #FFFFFF; color: #1F2328"><option>Все</option><option>Частный юрист</option><option>Контора</option><option>Работник конторы</option></select>
+<select style="min-height: 44px; padding: 0 8px; border: 1px solid #737E89; border-radius: 8px; font: inherit; font-size: 14px; background: #FFFFFF; color: #1F2328"><option>Все</option><option>Частный юрист</option><option>Контора</option><option>Работник конторы</option></select>
 </label>
 <label style="flex: 1; display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #57606A">Статус
-<select style="height: 44px; padding: 0 8px; border: 1px solid #737E89; border-radius: 8px; font: inherit; font-size: 14px; background: #FFFFFF; color: #1F2328"><option>На проверке</option><option>Отклонено</option><option>Приостановлено</option></select>
+<select style="min-height: 44px; padding: 0 8px; border: 1px solid #737E89; border-radius: 8px; font: inherit; font-size: 14px; background: #FFFFFF; color: #1F2328"><option>На проверке</option><option>Отклонено</option><option>Приостановлено</option></select>
 </label>
 </div>
 </div>
@@ -92,8 +93,8 @@ body{font-family:Inter,system-ui,sans-serif}</style><link rel="stylesheet" href=
 <div style="display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; background: #F6F8FA; border-radius: 10px">
 <h3 style="margin: 0; font-size: 15px; font-weight: 700">Сверить с реестрами</h3>
 <div style="display: flex; flex-wrap: wrap; gap: 8px">
-<button type="button" style="height: 44px; padding: 0 14px; border: 1px solid #8C1D3A; background: #FFFFFF; color: #6E1530; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Открыть ЕГР · скопировать УНП</button>
-<button type="button" style="height: 44px; padding: 0 14px; border: 1px solid #8C1D3A; background: #FFFFFF; color: #6E1530; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Открыть ЕРЛ · скопировать номер</button>
+<button type="button" style="min-height: 44px; padding: 0 14px; border: 1px solid #8C1D3A; background: #FFFFFF; color: #6E1530; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Открыть ЕГР · скопировать УНП</button>
+<button type="button" style="min-height: 44px; padding: 0 14px; border: 1px solid #8C1D3A; background: #FFFFFF; color: #6E1530; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Открыть ЕРЛ · скопировать номер</button>
 </div>
 <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
 <legend style="font-size: 13px; color: #57606A; margin-bottom: 6px">Отметьте, что проверили</legend>
@@ -107,9 +108,9 @@ body{font-family:Inter,system-ui,sans-serif}</style><link rel="stylesheet" href=
 <textarea rows="2" placeholder="Например: лицензия в ЕРЛ прекращена" style="font: inherit; font-size: 14px; font-weight: 400; padding: 10px 12px; border: 1px solid #737E89; border-radius: 8px; resize: vertical; color: #1F2328"></textarea>
 </label>
 <div style="display: flex; flex-wrap: wrap; gap: 8px">
-<button type="button" style="height: 44px; padding: 0 20px; border: 0; background: #8C1D3A; color: #FFFFFF; border-radius: 8px; font: inherit; font-weight: 600; cursor: pointer">Одобрить</button>
-<button type="button" style="height: 44px; padding: 0 20px; border: 1px solid #A1261B; background: #FFFFFF; color: #A1261B; border-radius: 8px; font: inherit; font-weight: 600; cursor: pointer">Отклонить</button>
-<button type="button" style="height: 44px; padding: 0 20px; border: 1px solid #D0D7DE; background: #FFFFFF; color: #1F2328; border-radius: 8px; font: inherit; cursor: pointer">Приостановить</button>
+<button type="button" style="min-height: 44px; padding: 0 20px; border: 0; background: #8C1D3A; color: #FFFFFF; border-radius: 8px; font: inherit; font-weight: 600; cursor: pointer">Одобрить</button>
+<button type="button" style="min-height: 44px; padding: 0 20px; border: 1px solid #A1261B; background: #FFFFFF; color: #A1261B; border-radius: 8px; font: inherit; font-weight: 600; cursor: pointer">Отклонить</button>
+<button type="button" style="min-height: 44px; padding: 0 20px; border: 1px solid #D0D7DE; background: #FFFFFF; color: #1F2328; border-radius: 8px; font: inherit; cursor: pointer">Приостановить</button>
 </div>
 <p style="margin: 0; font-size: 12px; color: #57606A">Решение и причина записываются в аудит и отправляются заявителю на email.</p>
 </section>
