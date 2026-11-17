@@ -3,10 +3,8 @@ import { Controller, Get, Post, Param, Body, Query, Req, UseGuards } from '@nest
 import { VerificationService } from '../../verification/application/verification.service';
 import { ReviewCredentialDto } from '../../verification/dto/credential.dto';
 import { Roles } from '../../../common/decorators/roles.decorator';
-import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
 
 @Controller('admin/verifications')
-@UseGuards(JwtAuthGuard)
 @Roles('ADMIN')
 export class AdminVerificationController {
   constructor(private readonly verificationService: VerificationService) {}
