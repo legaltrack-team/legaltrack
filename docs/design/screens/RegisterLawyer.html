@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Регистрация частного юриста · LegalTrack</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="hi-fi.css"><script src="hi-fi.js" defer></script>
+</head><body data-screen="RegisterLawyer">
+<header><div class="preview-controls"><a href="index.html">LegalTrack</a><a href="Catalog.html">Юристы и конторы</a></div></header>
+<main class="auth">
+<h1>Регистрация частного юриста</h1>
+<nav class="role-links" aria-label="Тип аккаунта"><a class="action" href="RegisterClient.html">Клиент</a><a class="action" href="RegisterLawyer.html" aria-current="page">Частный юрист</a><a class="action" href="RegisterFirm.html">Контора</a></nav>
+<section class="panel">
+<form>
+<label class="field">ФИО<input type="text" required></label>
+<label class="field">Email<input type="email" autocomplete="email" required></label>
+<label class="field">Телефон (необязательно)<input type="tel" ></label>
+<label class="field">Пароль<input type="password" autocomplete="new-password" required></label>
+<label class="field">Сфера практики<select required><option>Наследственное</option><option>Семейное</option><option>Гражданское</option><option>Трудовое</option></select></label>
+<label class="field">О себе (необязательно)<input type="text" ></label>
+<label class="field">Контакты<input type="text" required></label>
+<label class="field">Фото (необязательно)<input type="file"  accept=".pdf,.png,.jpg,.jpeg"></label>
+<fieldset>
+<legend>Квалификация</legend>
+<label class="field">Документ о квалификации<select required><option>Лицензия адвоката</option><option>Лицензия на юридические услуги</option><option>Свидетельство об аттестации</option></select></label>
+<label class="field">Номер документа<input type="text" required></label>
+<label class="field">Номер в ЕРЛ (при наличии)<input type="text" ></label>
+<label class="field">Кем выдан<input type="text" required></label>
+<label class="field">Дата выдачи<input type="date" required></label>
+<label class="field">Скан документа<input type="file" required accept=".pdf,.png,.jpg,.jpeg"></label>
+</fieldset>
+<label><input type="checkbox" required> Принимаю условия и даю согласие на обработку персональных данных</label>
+<button class="action primary" type="submit">Зарегистрироваться</button>
+</form>
+<p><a href="Login.html">Войти в аккаунт</a></p>
+</section>
+</main>
+</body></html>

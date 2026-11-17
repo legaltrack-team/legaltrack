@@ -3,12 +3,12 @@
 body{margin:0}
 a{color:#8C1D3A}a:hover{color:#6E1530}
 
-body{font-family:Inter,system-ui,sans-serif}</style></head><body>
+body{font-family:Inter,system-ui,sans-serif}</style><link rel="stylesheet" href="hi-fi.css"><script src="hi-fi.js" defer></script></head><body data-screen="ClientCases">
 
 <div style="position: relative; min-height: 980px; background: #F6F8FA; font-family: Inter, system-ui, sans-serif; color: #1F2328">
 <header style="background: #FFFFFF; border-bottom: 1px solid #D0D7DE">
 <div style="max-width: 1200px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px">
-<a href="#" style="font-size: 20px; font-weight: 700; color: #1F2328; text-decoration: none">LegalTrack</a>
+<a href="index.html" style="font-size: 20px; font-weight: 700; color: #1F2328; text-decoration: none">LegalTrack</a>
 <nav aria-label="Основная навигация" style="display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 auto">
 <a href="Catalog.html" style="padding: 8px 12px; border-radius: 6px; color: #1F2328; text-decoration: none">Юристы</a>
 <a href="#" aria-current="page" style="padding: 8px 12px; border-radius: 6px; background: #F7E9ED; color: #6E1530; font-weight: 600; text-decoration: none">Дела</a>
@@ -20,75 +20,74 @@ body{font-family:Inter,system-ui,sans-serif}</style></head><body>
 <main style="max-width: 1200px; margin: 0 auto; padding: 28px 24px 40px; display: flex; flex-direction: column; gap: 20px">
 <h1 style="margin: 0; font-size: 28px; font-weight: 700">Мои дела</h1>
 <section aria-label="Запрос на привязку" style="background: #FFF1E0; border: 1px solid #E8B77A; border-radius: 12px; padding: 16px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px">
-<p style="margin: 0; flex: 1 1 360px; font-size: 15px; line-height: 1.45">Юрист <b>[ФИО]</b> добавил вас в дело <b>«[Название дела]»</b>. Подтвердите, чтобы видеть ход дела и документы.</p>
+<p style="margin: 0; flex: 1 1 360px; font-size: 15px; line-height: 1.45">Юрист <b>Анна Коваль</b> добавил вас в дело <b>«Оформление алиментов»</b>. Подтвердите, чтобы видеть ход дела и документы.</p>
 <div style="display: flex; gap: 8px">
 <button type="button" style="height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: #8C1D3A; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Подтвердить</button>
 <button type="button" style="height: 44px; padding: 0 18px; border: 1px solid #C9A06B; border-radius: 8px; background: #FFFFFF; color: #1F2328; font: inherit; cursor: pointer">Отклонить</button>
 </div>
 </section>
-<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px">
+<div class="case-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px">
 
 <button type="button" style="text-align: left; background: #FFFFFF; border: 1px solid #D0D7DE; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px; font: inherit; color: #1F2328; cursor: pointer">
 <span style="display: flex; justify-content: space-between; gap: 12px; align-items: flex-start">
-<span style="font-size: 17px; font-weight: 700; line-height: 1.3">Наследство: [кратко]</span>
+<span style="font-size: 17px; font-weight: 700; line-height: 1.3">Наследство: оформление квартиры</span>
 <span style="flex: none; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #F7E9ED; color: #6E1530;">В работе</span>
 </span>
-<span style="font-size: 13px; color: #57606A">Принятие наследства · LT-2026-[000000]</span>
+<span style="font-size: 13px; color: #57606A">Принятие наследства · LT-2026-000124</span>
 <span style="display: flex; flex-direction: column; gap: 6px">
 <span style="font-size: 14px; font-weight: 600">Этап 4 из 8: Сбор документов на имущество</span>
 <span aria-hidden="true" style="height: 6px; border-radius: 999px; background: #E6EAEF; overflow: hidden; display: block"><span style="display: block; height: 6px; width: 44%; background: #8C1D3A"></span></span>
 </span>
-<span style="font-size: 13px; color: #57606A">Обновлено: [дата] · Юрист: [ФИО]</span>
+<span style="font-size: 13px; color: #57606A">Обновлено: 12.11.2026 · Юрист: Анна Коваль</span>
 </button>
 
 <button type="button" style="text-align: left; background: #FFFFFF; border: 1px solid #D0D7DE; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px; font: inherit; color: #1F2328; cursor: pointer">
 <span style="display: flex; justify-content: space-between; gap: 12px; align-items: flex-start">
-<span style="font-size: 17px; font-weight: 700; line-height: 1.3">Алименты: [кратко]</span>
+<span style="font-size: 17px; font-weight: 700; line-height: 1.3">Алименты: оформление квартиры</span>
 <span style="flex: none; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #FFF1E0; color: #8A4600;">Ждём ответа</span>
 </span>
-<span style="font-size: 13px; color: #57606A">Алименты · LT-2026-[000000]</span>
+<span style="font-size: 13px; color: #57606A">Алименты · LT-2026-000124</span>
 <span style="display: flex; flex-direction: column; gap: 6px">
 <span style="font-size: 14px; font-weight: 600">Этап 4 из 6: Рассмотрение в суде</span>
 <span aria-hidden="true" style="height: 6px; border-radius: 999px; background: #E6EAEF; overflow: hidden; display: block"><span style="display: block; height: 6px; width: 60%; background: #8C1D3A"></span></span>
 </span>
-<span style="font-size: 13px; color: #57606A">Обновлено: [дата] · Юрист: [ФИО]</span>
+<span style="font-size: 13px; color: #57606A">Обновлено: 12.11.2026 · Юрист: Анна Коваль</span>
 </button>
 
 <button type="button" style="text-align: left; background: #FFFFFF; border: 1px solid #D0D7DE; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px; font: inherit; color: #1F2328; cursor: pointer">
 <span style="display: flex; justify-content: space-between; gap: 12px; align-items: flex-start">
-<span style="font-size: 17px; font-weight: 700; line-height: 1.3">Квартира: [кратко]</span>
+<span style="font-size: 17px; font-weight: 700; line-height: 1.3">Квартира: оформление квартиры</span>
 <span style="flex: none; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #F7E9ED; color: #6E1530;">В работе</span>
 </span>
-<span style="font-size: 13px; color: #57606A">Передача собственности · LT-2026-[000000]</span>
+<span style="font-size: 13px; color: #57606A">Передача собственности · LT-2026-000124</span>
 <span style="display: flex; flex-direction: column; gap: 6px">
 <span style="font-size: 14px; font-weight: 600">Этап 2 из 6: Проверка объекта и сторон</span>
 <span aria-hidden="true" style="height: 6px; border-radius: 999px; background: #E6EAEF; overflow: hidden; display: block"><span style="display: block; height: 6px; width: 25%; background: #8C1D3A"></span></span>
 </span>
-<span style="font-size: 13px; color: #57606A">Обновлено: [дата] · Юрист: [ФИО]</span>
+<span style="font-size: 13px; color: #57606A">Обновлено: 12.11.2026 · Юрист: Анна Коваль</span>
 </button>
 
 </div>
 <p style="margin: 0; font-size: 14px; color: #57606A">Завершённые дела — в разделе <a href="#">Профиль → Архив</a>.</p>
 </main>
-<div style="position: absolute; inset: 0; background: rgba(31, 35, 40, 0.45); display: flex; justify-content: center; align-items: flex-start; padding: 56px 16px; box-sizing: border-box">
-<section role="dialog" aria-modal="true" aria-labelledby="case-title" style="width: 100%; max-width: 760px; background: #FFFFFF; border-radius: 16px; box-shadow: 0 12px 40px rgba(0,0,0,0.18); display: flex; flex-direction: column; max-height: 860px; overflow: hidden">
+<dialog class="case-dialog" aria-labelledby="case-title">
 <div style="padding: 20px 24px 0; display: flex; flex-direction: column; gap: 8px">
 <div style="display: flex; justify-content: space-between; gap: 12px; align-items: flex-start">
 <div style="display: flex; flex-direction: column; gap: 6px">
-<h2 id="case-title" style="margin: 0; font-size: 22px; font-weight: 700">Наследство: [кратко]</h2>
-<span style="font-size: 13px; color: #57606A">Принятие наследства · LT-2026-[000000] · Юрист: [ФИО] · Обновлено: [дата]</span>
+<h2 id="case-title" style="margin: 0; font-size: 22px; font-weight: 700">Наследство: оформление квартиры</h2>
+<span style="font-size: 13px; color: #57606A">Принятие наследства · LT-2026-000124 · Юрист: Анна Коваль · Обновлено: 12.11.2026</span>
 </div>
 <button type="button" aria-label="Закрыть" style="width: 44px; height: 44px; border: 0; background: transparent; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center">
 <svg width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="#1F2328" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
 </button>
 </div>
-<div role="tablist" aria-label="Разделы дела" style="display: flex; gap: 4px; border-bottom: 1px solid #D0D7DE; margin-top: 8px">
-<button type="button" role="tab" aria-selected="true" style="height: 44px; padding: 0 14px; border: 0; border-bottom: 2px solid #8C1D3A; background: transparent; font: inherit; font-weight: 600; color: #6E1530; cursor: pointer">Этапы</button>
-<button type="button" role="tab" aria-selected="false" style="height: 44px; padding: 0 14px; border: 0; background: transparent; font: inherit; color: #3D444D; cursor: pointer">Документы · 4</button>
+<div class="dialog-tabs" role="group" aria-label="Разделы дела" style="display: flex; gap: 4px; border-bottom: 1px solid #D0D7DE; margin-top: 8px">
+<button type="button" aria-pressed="true" style="height: 44px; padding: 0 14px; border: 0; border-bottom: 2px solid #8C1D3A; background: transparent; font: inherit; font-weight: 600; color: #6E1530; cursor: pointer">Этапы</button>
+<button type="button" aria-pressed="false" style="height: 44px; padding: 0 14px; border: 0; background: transparent; font: inherit; color: #3D444D; cursor: pointer">Документы · 4</button>
 <a href="Chat.html" style="margin-left: auto; align-self: center; font-size: 14px; font-weight: 600; text-decoration: none">Написать юристу →</a>
 </div>
 </div>
-<ol style="margin: 0; padding: 16px 24px 24px; list-style: none; display: flex; flex-direction: column; overflow: auto">
+<ol data-stages style="margin: 0; padding: 16px 24px 24px; list-style: none; display: flex; flex-direction: column; overflow: auto">
 
 <li style="display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px">
 <div style="display: flex; flex-direction: column; align-items: center">
@@ -98,7 +97,7 @@ body{font-family:Inter,system-ui,sans-serif}</style></head><body>
 <div style="padding: 3px 0 18px; display: flex; flex-direction: column; gap: 8px;">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; align-items: baseline">
 <span style="font-size: 15px; font-weight: 600; color: #57606A">Консультация и сбор документов</span>
-<span style="font-size: 12px; color: #57606A">Готово · [дата]</span>
+<span style="font-size: 12px; color: #57606A">Готово · 12.11.2026</span>
 </div>
 
 </div>
@@ -112,7 +111,7 @@ body{font-family:Inter,system-ui,sans-serif}</style></head><body>
 <div style="padding: 3px 0 18px; display: flex; flex-direction: column; gap: 8px;">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; align-items: baseline">
 <span style="font-size: 15px; font-weight: 600; color: #57606A">Подача заявления нотариусу</span>
-<span style="font-size: 12px; color: #57606A">Готово · [дата]</span>
+<span style="font-size: 12px; color: #57606A">Готово · 12.11.2026</span>
 </div>
 
 </div>
@@ -126,7 +125,7 @@ body{font-family:Inter,system-ui,sans-serif}</style></head><body>
 <div style="padding: 3px 0 18px; display: flex; flex-direction: column; gap: 8px;">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; align-items: baseline">
 <span style="font-size: 15px; font-weight: 600; color: #57606A">Открытие наследственного дела</span>
-<span style="font-size: 12px; color: #57606A">Готово · [дата]</span>
+<span style="font-size: 12px; color: #57606A">Готово · 12.11.2026</span>
 </div>
 
 </div>
@@ -144,14 +143,14 @@ body{font-family:Inter,system-ui,sans-serif}</style></head><body>
 </div>
 
 <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #1F2328"><b>Что сделать:</b> Подготовьте свидетельство о смерти, документы о родстве и паспорт. Если есть документы на имущество — загрузите их во вкладку «Документы».</p>
-<span style="font-size: 13px; color: #57606A">Плановый срок: до [дата]</span>
+<span style="font-size: 13px; color: #57606A">Плановый срок: до 12.11.2026</span>
 
 </div>
 </li>
 
 <li style="display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px">
 <div style="display: flex; flex-direction: column; align-items: center">
-<span style="width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex: none; background: #FFFFFF; color: #57606A; box-shadow: inset 0 0 0 2px #8C959F;">5</span>
+<span style="width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex: none; background: #FFFFFF; color: #57606A; box-shadow: inset 0 0 0 2px #737E89;">5</span>
 <span aria-hidden="true" style="flex: 1; width: 2px; background: #D0D7DE; min-height: 16px"></span>
 </div>
 <div style="padding: 3px 0 18px; display: flex; flex-direction: column; gap: 8px;">
@@ -165,7 +164,7 @@ body{font-family:Inter,system-ui,sans-serif}</style></head><body>
 
 <li style="display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px">
 <div style="display: flex; flex-direction: column; align-items: center">
-<span style="width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex: none; background: #FFFFFF; color: #57606A; box-shadow: inset 0 0 0 2px #8C959F;">6</span>
+<span style="width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex: none; background: #FFFFFF; color: #57606A; box-shadow: inset 0 0 0 2px #737E89;">6</span>
 <span aria-hidden="true" style="flex: 1; width: 2px; background: #D0D7DE; min-height: 16px"></span>
 </div>
 <div style="padding: 3px 0 18px; display: flex; flex-direction: column; gap: 8px;">
@@ -179,7 +178,7 @@ body{font-family:Inter,system-ui,sans-serif}</style></head><body>
 
 <li style="display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px">
 <div style="display: flex; flex-direction: column; align-items: center">
-<span style="width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex: none; background: #FFFFFF; color: #57606A; box-shadow: inset 0 0 0 2px #8C959F;">7</span>
+<span style="width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex: none; background: #FFFFFF; color: #57606A; box-shadow: inset 0 0 0 2px #737E89;">7</span>
 <span aria-hidden="true" style="flex: 1; width: 2px; background: #D0D7DE; min-height: 16px"></span>
 </div>
 <div style="padding: 3px 0 18px; display: flex; flex-direction: column; gap: 8px;">
@@ -193,7 +192,7 @@ body{font-family:Inter,system-ui,sans-serif}</style></head><body>
 
 <li style="display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px">
 <div style="display: flex; flex-direction: column; align-items: center">
-<span style="width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex: none; background: #FFFFFF; color: #57606A; box-shadow: inset 0 0 0 2px #8C959F;">8</span>
+<span style="width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex: none; background: #FFFFFF; color: #57606A; box-shadow: inset 0 0 0 2px #737E89;">8</span>
 
 </div>
 <div style="padding: 3px 0 18px; display: flex; flex-direction: column; gap: 8px;">
@@ -206,7 +205,15 @@ body{font-family:Inter,system-ui,sans-serif}</style></head><body>
 </li>
 
 </ol>
+<section data-documents class="panel" hidden>
+<h3>Документы дела</h3>
+<ul>
+  <li>Паспорт заявителя.pdf · Принят</li>
+  <li>Свидетельство о смерти.pdf · Принят</li>
+  <li>Выписка из реестра.pdf · На проверке у юриста</li>
+  <li>Заявление нотариусу.pdf · Нужно заменить</li>
+</ul>
 </section>
-</div>
+</dialog>
 </div>
 </body></html>

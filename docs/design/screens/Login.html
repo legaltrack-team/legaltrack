@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вход · LegalTrack</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="hi-fi.css"><script src="hi-fi.js" defer></script>
+</head><body data-screen="Login">
+<header><div class="preview-controls"><a href="index.html">LegalTrack</a><a href="Catalog.html">Юристы и конторы</a></div></header>
+<main class="auth">
+<h1>Вход</h1>
+<nav class="role-links" aria-label="Шаг входа"><a class="action" href="Login.html">Email и пароль</a><a class="action" href="?step=2fa">Код администратора</a></nav>
+
+<section class="panel">
+<form data-login>
+<label class="field">Email<input type="email" autocomplete="email" required></label>
+<label class="field">Пароль<input type="password" autocomplete="current-password" required></label>
+<button class="action primary" type="submit">Войти</button>
+</form>
+<form data-two-factor hidden>
+<label class="field">Код из приложения<input inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+<button class="action primary" type="submit">Подтвердить</button>
+</form>
+<p><a href="RegisterClient.html">Создать аккаунт</a></p>
+</section>
+</main>
+</body></html>
