@@ -6,6 +6,7 @@ import { ProblemDetailsFilter } from './common/filters/problem-details.filter';
 import { ConfigService } from '@nestjs/config';
 import { EnvConfig } from './config/env.validation';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { ValidationPipe } from '@nestjs/common';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
@@ -14,6 +15,10 @@ async function bootstrap() {
   app.useGlobalInterceptors(new LoggerErrorInterceptor());
   app.useGlobalInterceptors(new RequestIdInterceptor());
   app.useGlobalFilters(new ProblemDetailsFilter());
+  app.useGlobalPipes(new ValidationPipe({
+    whitelist: true, // обрезает поля, которых нет в DTO
+    transform: true, // автоматически типизирует входящие данные
+  }));
 
   app.setGlobalPrefix('api/v1', {
     exclude: ['health', 'ready'],

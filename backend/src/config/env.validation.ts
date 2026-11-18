@@ -6,6 +6,10 @@ export const envSchema = z.object({
   PORT: z.coerce.number().default(3000),
   DATABASE_URL: z.string().url(),
   JWT_SECRET: z.string().min(16),
+  ADMIN_SEED_EMAIL: z.string().email(),
+  ADMIN_SEED_PASSWORD: z.string().min(8),
+  S3_ACCESS_KEY: z.string(),
+  S3_SECRET_KEY: z.string().min(8),
 });
 
 export type EnvConfig = z.infer<typeof envSchema>;
