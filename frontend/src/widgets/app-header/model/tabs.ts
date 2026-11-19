@@ -38,7 +38,7 @@ export function tabsForRole(role: UserRole | null): readonly AppTab[] {
 
 export function isTabActive(tabPath: string, currentPath: string): boolean {
   if (tabPath === '/') {
-    return currentPath === '/' || currentPath.startsWith('/lawyers')
+    return currentPath === '/' || currentPath.startsWith('/lawyers') || currentPath.startsWith('/firms')
   }
 
   return currentPath === tabPath || currentPath.startsWith(`${tabPath}/`)

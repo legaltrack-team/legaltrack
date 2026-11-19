@@ -28,6 +28,8 @@ describe('tabsForRole', () => {
 describe('isTabActive', () => {
   it('подсвечивает каталог только на каталоге', () => {
     expect(isTabActive('/', '/')).toBe(true)
+    expect(isTabActive('/', '/lawyers/l1')).toBe(true)
+    expect(isTabActive('/', '/firms/f1')).toBe(true)
     expect(isTabActive('/', '/cases')).toBe(false)
   })
 

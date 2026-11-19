@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { RouterLink } from 'vue-router'
 
 import {
   catalogExtra,
@@ -100,7 +101,11 @@ function reset() {
           Никого не нашли. Измените поиск или сбросьте фильтры.
         </p>
         <ul v-else class="catalog-grid">
-          <li v-for="item in visible" :key="item.id" class="catalog-card">
+          <li v-for="item in visible" :key="item.id">
+            <RouterLink
+              class="catalog-card"
+              :to="item.kind === 'FIRM' ? `/firms/${item.id}` : `/lawyers/${item.id}`"
+            >
             <div class="catalog-person">
               <div
                 class="catalog-photo"
@@ -121,6 +126,7 @@ function reset() {
               <span>Завершено дел: {{ item.completedCases }}</span>
               <span>{{ catalogExtra(item) }}</span>
             </div>
+            </RouterLink>
           </li>
         </ul>
         <nav v-if="pages > 1" class="catalog-pages" aria-label="Страницы">
@@ -297,6 +303,7 @@ legend {
   border: 1px solid var(--color-line);
   border-radius: 12px;
   color: var(--color-ink);
+  text-decoration: none;
 }
 
 .catalog-person {

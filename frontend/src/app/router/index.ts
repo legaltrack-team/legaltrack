@@ -25,6 +25,18 @@ const router = createRouter({
       component: () => import('@/pages/catalog'),
     },
     {
+      path: '/lawyers/:id',
+      name: 'lawyer-profile',
+      meta: { public: true, title: 'Профиль юриста' },
+      component: () => import('@/pages/catalog').then((module) => module.CatalogProfilePage),
+    },
+    {
+      path: '/firms/:id',
+      name: 'firm-profile',
+      meta: { public: true, title: 'Профиль конторы' },
+      component: () => import('@/pages/catalog').then((module) => module.CatalogProfilePage),
+    },
+    {
       path: '/login',
       name: 'login',
       meta: { public: true },
