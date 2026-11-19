@@ -277,12 +277,29 @@ model Case {
   client              User?          @relation("CaseClient", fields: [clientId], references: [id])
   lawyer              User?          @relation("CaseLawyer", fields: [lawyerId], references: [id])
   firm                Firm?          @relation(fields: [firmId], references: [id])
-  // stages           CaseStage[]      // <-- понадобится для копирования этапов из шаблона
+  stages              CaseStage[]
 
   @@index([clientId, status])
   @@index([lawyerId, status])
   @@index([firmId, status])
   @@map("cases")
+}
+
+model CaseStage {
+  id          String          @id @default(uuid(7)) @db.Uuid
+  caseId      String          @map("case_id") @db.Uuid
+  order       Int
+  title       String
+  status      CaseStageStatus @default(PENDING)
+  plannedEnd  DateTime?       @map("planned_end") @db.Timestamptz(3)
+  actualStart DateTime?       @map("actual_start") @db.Timestamptz(3)
+  actualEnd   DateTime?       @map("actual_end") @db.Timestamptz(3)
+  clientNote  String          @db.Text @map("client_note")
+
+  case Case @relation(fields: [caseId], references: [id], onDelete: Cascade)
+
+  @@index([caseId, order])
+  @@map("case_stages")
 }
 
 // Enums
@@ -379,4 +396,13 @@ enum CaseStatus {
   CANCELLED
 
   @@map("case_status")
+}
+
+enum CaseStageStatus {
+  PENDING
+  ACTIVE
+  DONE
+  SKIPPED
+
+  @@map("case_stage_status")
 }
