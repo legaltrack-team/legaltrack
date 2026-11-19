@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest'
 
-import { catalogExtra, filterCatalog, licenseBadge, pageCount, pageOf, sampleCatalog } from './catalog'
+import {
+  catalogExtra,
+  filterCatalog,
+  findCatalogEntry,
+  initials,
+  licenseBadge,
+  pageCount,
+  pageOf,
+  profileSubtitle,
+  sampleCatalog,
+  siteLabel,
+} from './catalog'
 
 
 const items = sampleCatalog()
@@ -31,6 +42,21 @@ describe('pageOf', () => {
     expect(pageOf(items, 1)).toHaveLength(6)
     expect(pageOf(items, 2)).toHaveLength(2)
     expect(pageCount(items.length)).toBe(2)
+  })
+})
+
+describe('profileSubtitle', () => {
+  it('собирает шапку юриста и конторы', () => {
+    const lawyer = findCatalogEntry('l1')!
+    const firm = findCatalogEntry('f1')!
+    expect(profileSubtitle(lawyer)).toBe(
+      'Частный юрист · Юридическая консультация: Оформление документов · Практикует с 2016',
+    )
+    expect(profileSubtitle(firm)).toBe('Контора · Юристов: 4')
+    expect(initials(lawyer.name)).toBe('ИИ')
+    expect(lawyer.description).toContain('наследственные')
+    expect(lawyer.email).toBe('ivanov@example.com')
+    expect(siteLabel(lawyer.site)).toBe('example.com')
   })
 })
 
