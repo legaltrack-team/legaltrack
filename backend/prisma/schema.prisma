@@ -29,6 +29,8 @@ model User {
   consents            UserConsent[]
   refreshTokens       RefreshToken[]
   reviewedCredentials Credential[]   @relation("CredentialReviewer")
+  clientCases         Case[]         @relation("CaseClient")
+  lawyerCases         Case[]         @relation("CaseLawyer")
 
   @@index([firmId])
   @@map("users")
@@ -72,6 +74,7 @@ model Firm {
   owner         User               @relation("FirmOwner", fields: [ownerUserId], references: [id])
   members       User[]             @relation("FirmMembers")
   practiceAreas FirmPracticeArea[]
+  cases         Case[]
 
   @@map("firms")
 }
@@ -98,8 +101,9 @@ model CaseType {
   practiceAreaId String  @map("practice_area_id") @db.Uuid
   isActive       Boolean @default(true) @map("is_active")
 
-  practiceArea PracticeArea @relation(fields: [practiceAreaId], references: [id])
+  practiceArea   PracticeArea @relation(fields: [practiceAreaId], references: [id])
   templates      ProcessTemplate[]
+  cases          Case[]
 
   @@index([practiceAreaId])
   @@map("case_types")
@@ -234,6 +238,7 @@ model ProcessTemplate {
   updatedAt       DateTime               @updatedAt      @map("updated_at")
 
   stages          ProcessTemplateStage[]
+  cases           Case[]
 
   @@map("process_templates")
 }
@@ -248,6 +253,53 @@ model ProcessTemplateStage {
   typicalDurationDays Int?           @map("typical_duration_days")
 
   @@map("process_template_stage")
+}
+
+model Case {
+  id                  String        @id @default(uuid(7)) @db.Uuid
+  number              String        @unique
+  caseTypeId          String        @db.Uuid @map("case_type_id")
+  templateId          String        @db.Uuid @map("template_id")
+  title               String
+  status              CaseStatus    @default(DRAFT)
+  clientId            String?       @db.Uuid @map("client_id")
+  clientLinkStatus    ClientLinkStatus @default(PENDING) @map("client_link_status")
+  firmId              String?       @db.Uuid @map("firm_id")
+  lawyerId            String?       @db.Uuid @map("lawyer_id")
+  openedAt            DateTime      @map("opened_at") @db.Timestamptz(3) @default(now())
+  lastUpdatedAt       DateTime      @map("last_updated_at") @db.Timestamptz(3) @default(now())
+  completedAt         DateTime?     @map("completed_at") @db.Timestamptz(3)
+  cancelledAt         DateTime?     @map("cancelled_at") @db.Timestamptz(3)
+  deletedAt           DateTime?     @map("deleted_at") @db.Timestamptz(3)
+
+  caseType            CaseType       @relation(fields: [caseTypeId], references: [id])
+  template            ProcessTemplate @relation(fields: [templateId], references: [id])
+  client              User?          @relation("CaseClient", fields: [clientId], references: [id])
+  lawyer              User?          @relation("CaseLawyer", fields: [lawyerId], references: [id])
+  firm                Firm?          @relation(fields: [firmId], references: [id])
+  stages              CaseStage[]
+
+  @@index([clientId, status])
+  @@index([lawyerId, status])
+  @@index([firmId, status])
+  @@map("cases")
+}
+
+model CaseStage {
+  id          String          @id @default(uuid(7)) @db.Uuid
+  caseId      String          @map("case_id") @db.Uuid
+  order       Int
+  title       String
+  status      CaseStageStatus @default(PENDING)
+  plannedEnd  DateTime?       @map("planned_end") @db.Timestamptz(3)
+  actualStart DateTime?       @map("actual_start") @db.Timestamptz(3)
+  actualEnd   DateTime?       @map("actual_end") @db.Timestamptz(3)
+  clientNote  String          @db.Text @map("client_note")
+
+  case Case @relation(fields: [caseId], references: [id], onDelete: Cascade)
+
+  @@index([caseId, order])
+  @@map("case_stages")
 }
 
 // Enums
@@ -313,6 +365,8 @@ enum TemplateAuthorType {
   SYSTEM
   USER
   FIRM
+
+  @@map("template_author_type")
 }
 
 enum TemplateStatus {
@@ -320,4 +374,35 @@ enum TemplateStatus {
   PENDING_REVIEW
   APPROVED
   REJECTED
+
+  @@map("template_status")
+}
+
+enum ClientLinkStatus {
+  PENDING
+  CONFIRMED
+  DECLINED
+
+  @@map("client_link_status")
+}
+
+enum CaseStatus {
+  DRAFT
+  AWAITING_ASSIGNMENT
+  IN_PROGRESS
+  WAITING
+  SUSPENDED
+  COMPLETED
+  CANCELLED
+
+  @@map("case_status")
+}
+
+enum CaseStageStatus {
+  PENDING
+  ACTIVE
+  DONE
+  SKIPPED
+
+  @@map("case_stage_status")
 }
