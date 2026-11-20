@@ -12,7 +12,7 @@ const ALLOWED_TRANSITIONS: Record<CaseStatus, CaseStatus[]> = {
   CANCELLED: [],
 };
 
-export function assertCaseStatusTransiton(from: CaseStatus, to: CaseStatus): void {
+export function assertCaseStatusTransition(from: CaseStatus, to: CaseStatus): void {
   const allowed = ALLOWED_TRANSITIONS[from] ?? [];
   if (!allowed.includes(to)) {
     throw new ConflictException({
