@@ -13,15 +13,17 @@ import { AuditService } from '../../audit/audit.service';
 import { generateCaseNumber } from '../../../common/utils/case-number.util';
 import { CreateCaseDto, ChangeCaseStatusDto } from '../dto/case.dto';
 import { assertCaseStatusTransition } from '../domain/case-status.machine';
+import { CaseAccessPolicy } from '../domain/сase-access.policy';
 
 
 @Injectable()
 export class CasesService {
+  private readonly accessPolicy: CaseAccessPolicy;
   constructor(
     private prisma: PrismaService,
     private audit: AuditService,
     private txContext: TransactionContext
-  ) {}
+  ) { this.accessPolicy = new CaseAccessPolicy(this.prisma); }
 
   async createCase(userId: string, role: UserRole, dto: CreateCaseDto) {
     // 1. Проверка верефицированной роли: PRIVATE_LAWYER, FIRM
@@ -100,7 +102,7 @@ export class CasesService {
   }
 
   async changeStatus(caseId: string, userId: string, role: UserRole, dto: ChangeCaseStatusDto) {
-    const existing = await this.findOwnedCaseOrThrow(caseId, userId, role);
+    const existing = await this.accessPolicy.findOwnedCaseOrThrow(caseId, userId, role);
 
     assertCaseStatusTransition(existing.status, dto.status);
 
@@ -130,7 +132,7 @@ export class CasesService {
   }
 
   async deleteDraft(caseId: string, userId: string, role: UserRole) {
-    const existing = await this.findOwnedCaseOrThrow(caseId, userId, role);
+    const existing = await this.accessPolicy.findOwnedCaseOrThrow(caseId, userId, role);
 
     if (existing.status !== 'DRAFT') {
       throw new ConflictException('Удалить можно только дело в статусе DRAFT');
@@ -152,26 +154,5 @@ export class CasesService {
 
       return { success: true };
     });
-  }
-
-  // Проверка владения: чужое дело → 404
-  private async findOwnedCaseOrThrow(caseId: string, userId: string, role: UserRole) {
-    const firm = role === 'FIRM'
-      ? await this.prisma.firm.findUnique({ where: { ownerUserId: userId } })
-      : null;
-
-    const found = await this.prisma.case.findFirst({
-      where: {
-        id: caseId,
-        deletedAt: null,
-        ...(role === 'FIRM' ? { firmId: firm?.id } : { lawyerId: userId }),
-      },
-    });
-
-    if (!found) {
-      throw new NotFoundException('Дело не найдено');
-    }
-
-    return found;
   }
 }
