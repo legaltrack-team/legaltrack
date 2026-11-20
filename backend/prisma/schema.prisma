@@ -31,6 +31,9 @@ model User {
   reviewedCredentials Credential[]   @relation("CredentialReviewer")
   clientCases         Case[]         @relation("CaseClient")
   lawyerCases         Case[]         @relation("CaseLawyer")
+  clientLinkRequests  ClientLinkRequest[] @relation("ClientLinkRequests")
+  createdLinkRequests ClientLinkRequest[] @relation("CreatedLinkRequests")
+
 
   @@index([firmId])
   @@map("users")
@@ -278,6 +281,7 @@ model Case {
   lawyer              User?          @relation("CaseLawyer", fields: [lawyerId], references: [id])
   firm                Firm?          @relation(fields: [firmId], references: [id])
   stages              CaseStage[]
+  linkRequests        ClientLinkRequest[]
 
   @@index([clientId, status])
   @@index([lawyerId, status])
@@ -300,6 +304,27 @@ model CaseStage {
 
   @@index([caseId, order])
   @@map("case_stages")
+}
+
+model ClientLinkRequest {
+  id            String      @id @default(uuid(7)) @db.Uuid
+  caseId        String      @map("case_id") @db.Uuid
+  clientId      String?     @map("client_id") @db.Uuid
+  email         String?
+  tokenHash     String?     @map("token_hash")
+  status        LinkRequestStatus @default(PENDING)
+  expiresAt     DateTime    @map("expires_at") @db.Timestamptz(3)
+  createdBy     String      @map("created_by") @db.Uuid
+  createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  case          Case        @relation(fields: [caseId], references: [id])
+  client  User? @relation("ClientLinkRequests", fields: [clientId], references: [id])
+  creator User  @relation("CreatedLinkRequests", fields: [createdBy], references: [id])
+
+  @@index([caseId, createdAt])
+  @@index([clientId, status])
+  @@index([email])
+  @@map("client_link_request")
 }
 
 // Enums
@@ -405,4 +430,13 @@ enum CaseStageStatus {
   SKIPPED
 
   @@map("case_stage_status")
+}
+
+enum LinkRequestStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  EXPIRED
+
+  @@map("link_request_status")
 }
