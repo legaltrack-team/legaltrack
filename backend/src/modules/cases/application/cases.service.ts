@@ -7,14 +7,17 @@ import {
   ConflictException,
 } from '@nestjs/common';
 import { PrismaService } from '../../../database/prisma.service';
-import { CaseStatus, UserRole } from '@prisma/client';
+import { CaseStatus, ClientLinkStatus, UserRole } from '@prisma/client';
 import { TransactionContext } from '../../../database/transaction.context';
 import { AuditService } from '../../audit/audit.service';
 import { generateCaseNumber } from '../../../common/utils/case-number.util';
 import { CreateCaseDto, ChangeCaseStatusDto } from '../dto/case.dto';
 import { assertCaseStatusTransition } from '../domain/case-status.machine';
 import { CaseAccessPolicy } from '../domain/сase-access.policy';
-
+import { GetCasesQueryDto } from '../dto/case-query.dto';
+import { buildStageProgress, resolveCaseUpdatedAt } from '../domain/case-view.mapper';
+import { fi } from 'zod/v4/locales';
+import { number } from 'zod';
 
 @Injectable()
 export class CasesService {
@@ -154,5 +157,183 @@ export class CasesService {
 
       return { success: true };
     });
+  }
+
+  async findAll(userId: string, role: UserRole, query: GetCasesQueryDto) {
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 20;
+    const skip = (page - 1) * limit;
+
+    const where: any = {
+      deletedAt: null,
+    }
+
+    // 1. Область видимости по роли
+    if (role === "CLIENT") {
+      where.clientId = userId;
+      where.clientLinkStatus = "CONFIRMED";
+
+      if (query.scope === "archived") {
+        where.status = { in: ['COMPLETED', 'CANCELLED'] };
+      } else {
+        where.status = query.status ?? { notIn: ['COMPLETED', 'CANCELLED'] };
+      }
+    } else if (role = "FIRM") {
+      const firm = await this.prisma.firm.findUnique({ where: { ownerUserId: userId } });
+      if (!firm) {
+        return {
+          items: [],
+          meta: { page, limit, total: 0, totalPages: 0 },
+        };
+      }
+      where.firmId = firm.id;
+
+      if (query.unassigned) {
+        where.lawyerId = null;
+      } else if (query.lawyerId) {
+        where.lawyerId = query.lawyerId;
+      }
+    } else if (role === "PRIVATE_LAWYER" || role === "FIRM_LAWYER") {
+      where.lawyerId = userId;
+    } else if (role === "ADMIN") {
+      if (query.lawyerId) {
+        where.lawyerId = query.lawyerId;
+      }
+    } else {
+      throw new ForbiddenException('Недостаточно прав для просмотра списка дел');
+    }
+
+    // 2. Общие фильтры
+    if (role !== 'CLIENT' && query.status) {
+      where.status = query.status;
+    }
+    if (query.caseTypeId) {
+      where.caseTypeId = query.caseTypeId;
+    }
+    if (role !== 'CLIENT' && query.clientId) {
+      where.clientId = query.clientId;
+    }
+    if (query.staleOnly) {
+      const fourteenDaysAgo = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000);
+      where.lastUpdatedAt = { lt: fourteenDaysAgo };
+    }
+    if (query.q?.trim()) {
+      const search = query.q.trim();
+      where.OR = [
+        { number: { contains: search, mode: 'insensitive' } },
+        { title: { contains: search, mode: 'insensitive' } },
+      ];
+    }
+
+    const [total, rows] = await Promise.all([
+      this.prisma.case.count({ where }),
+      this.prisma.case.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: { lastUpdatedAt: 'desc' },
+        include: {
+          caseType: {
+            select: { id: true, code: true, title: true },
+          },
+          stages: {
+            select: { id: true, order: true, status: true, title: true },
+            orderBy: { order: 'asc' },
+          },
+        },
+      }),
+    ]);
+
+    const items = rows.map((row) => {
+      const progress = buildStageProgress(row.stages);
+      const activeStage = row.stages.find((s) => s.status === 'ACTIVE') ?? null;
+
+      return {
+        id: row.id,
+        number: row.number,
+        title: row.title,
+        status: row.status,
+        clientLinkStatus: row.clientLinkStatus,
+        caseType: row.caseType,
+        clientId: row.clientId,
+        lawyerId: row.lawyerId,
+        firmId: row.firmId,
+        openedAt: row.openedAt,
+        updatedAt: resolveCaseUpdatedAt(row),
+        completedAt: row.completedAt,
+        cancelledAt: row.cancelledAt,
+        ...progress,
+        activeStage,
+      };
+    });
+
+    return {
+      items,
+      mata: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
+  }
+
+  async findOne( caseId: string, userId: string, role: UserRole) {
+    const found = await this.prisma.case.findFirst({
+      where: { id: caseId, deletedAt: null },
+      include: {
+        caseType: {
+          select: { id: true, code: true, title: true },
+        },
+        stages: {
+          orderBy: { order: 'asc' },
+        },
+      },
+    });
+
+    if (!found) {
+      throw new NotFoundException('Дело не найдено');
+    }
+
+    // Проверка прав и владения: чужое дело или неподтверждённое для клиента → 404
+    if (role === 'CLIENT') {
+      if (found.clientId !== userId || found.clientLinkStatus !== 'CONFIRMED') {
+        throw new NotFoundException('Дело не найдено');
+      }
+    } else if (role === 'FIRM') {
+      const firm = await this.prisma.firm.findUnique({ where: { ownerUserId: userId } });
+      if (!firm || found.firmId !== firm.id) {
+        throw new NotFoundException('Дело не найдено');
+      }
+    } else if (role === 'PRIVATE_LAWYER' || role === 'FIRM_LAWYER') {
+      if (found.lawyerId !== userId) {
+        throw new NotFoundException('Дело не найдено');
+      }
+    } else if (role === 'ADMIN') {
+      throw new NotFoundException('Дело не найдено');
+    }
+
+    const progress = buildStageProgress(found.stages);
+    const activeStage = found.stages.find((s) => s.status === 'ACTIVE') ?? null;
+
+    return {
+      id: found.id,
+      number: found.number,
+      title: found.title,
+      status: found.status,
+      clientLinkStatus: found.clientLinkStatus,
+      caseType: found.caseType,
+      templateId: found.templateId,
+      clientId: found.clientId,
+      lawyerId: found.lawyerId,
+      firmId: found.firmId,
+      openedAt: found.openedAt,
+      updatedAt: resolveCaseUpdatedAt(found),
+      completedAt: found.completedAt,
+      cancelledAt: found.cancelledAt,
+      ...progress,
+      activeStage,
+      stages: found.stages,
+    };
   }
 }

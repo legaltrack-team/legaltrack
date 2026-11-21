@@ -5,6 +5,7 @@ import { AuditService } from '../src/modules/audit/audit.service';
 import { PrismaService } from '../src/database/prisma.service';
 import { TransactionContext } from '../src/database/transaction.context';
 import { RequestContext } from '../src/common/context/request.context';
+import { TestingModule } from '@nestjs/testing';
 
 describe('AuditService', () => {
   let module: TestingModule;
