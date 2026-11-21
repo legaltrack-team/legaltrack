@@ -239,7 +239,10 @@ export class CatalogService {
     // 3. Сортировка
     items.sort((a, b) => {
       if (sort === 'completedCases') {
-        return b.completedCasesCount - a.completedCasesCount;
+        if (b.completedCasesCount !== a.completedCasesCount) {
+          return b.completedCasesCount - a.completedCasesCount;
+        }
+        return b.createdAt.getTime() - a.createdAt.getTime();
       }
       if (sort === 'newest') {
         return b.createdAt.getTime() - a.createdAt.getTime();
@@ -248,7 +251,10 @@ export class CatalogService {
       const ra = a.ratingAvg ?? -1;
       const rb = b.ratingAvg ?? -1;
       if (rb !== ra) return rb - ra;
-      return b.completedCasesCount - a.completedCasesCount;
+      if (b.completedCasesCount !== a.completedCasesCount) {
+        return b.completedCasesCount - a.completedCasesCount;
+      }
+      return b.createdAt.getTime() - a.createdAt.getTime();
     });
 
     const total = items.length;
