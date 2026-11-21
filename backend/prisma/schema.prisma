@@ -48,6 +48,7 @@ model LawyerProfile {
   verificationStatus    VerificationStatus @default(PENDING) @map("verification_status")
   ratingAvg             Decimal?           @map("rating_avg") @db.Decimal(2, 1) // NULL, пока нет отзывов
   reviewsCount          Int                @default(0) @map("reviews_count")
+  practiceSince         Int?               @map("practice_since")
   completedCasesCount   Int                @default(0) @map("completed_cases_count")
   isHiddenByAdmin       Boolean            @default(false) @map("is_hidden_by_admin")
   createdAt             DateTime           @default(now()) @map("created_at") @db.Timestamptz(3) // сортировка «по новизне» (FR-24)
