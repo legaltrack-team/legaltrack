@@ -65,6 +65,7 @@ import { RolesGuard } from './common/guards/roles.guard';
     DatabaseModule,
     ContextModule,
     AuthModule,
+    MeModule,
     UsersModule,
     VerificationModule,
     CatalogModule,
