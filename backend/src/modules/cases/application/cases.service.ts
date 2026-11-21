@@ -44,7 +44,7 @@ export class CasesService {
       if (!firm || firm.verificationStatus !== 'APPROVED') {
         throw new ForbiddenException('Создавать дела могут только верифицированные конторы');
       }
-      firmId = userId;
+      firmId = firm.id;
     } else {
       throw new ForbiddenException('Недостаточно прав для создания дела');
     }
@@ -178,7 +178,7 @@ export class CasesService {
       } else {
         where.status = query.status ?? { notIn: ['COMPLETED', 'CANCELLED'] };
       }
-    } else if (role = "FIRM") {
+    } else if (role === "FIRM") {
       const firm = await this.prisma.firm.findUnique({ where: { ownerUserId: userId } });
       if (!firm) {
         return {
@@ -269,7 +269,7 @@ export class CasesService {
 
     return {
       items,
-      mata: {
+      meta: {
         page,
         limit,
         total,
@@ -309,8 +309,6 @@ export class CasesService {
       if (found.lawyerId !== userId) {
         throw new NotFoundException('Дело не найдено');
       }
-    } else if (role === 'ADMIN') {
-      throw new NotFoundException('Дело не найдено');
     }
 
     const progress = buildStageProgress(found.stages);
