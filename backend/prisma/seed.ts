@@ -170,6 +170,50 @@ async function main() {
     }
   }
 
+  const allAreas = await prisma.practiceArea.findMany({ select: { id: true } });
+
+  if (allAreas.length > 0) {
+    const pickRandomAreas = () => {
+      const shuffled = [...allAreas].sort(() => Math.random() - 0.5);
+      const count = Math.min(shuffled.length, Math.floor(Math.random() * 3) + 1);
+      return shuffled.slice(0, count).map((a) => a.id);
+    };
+
+    const lawyerProfiles = await prisma.lawyerProfile.findMany({
+      select: { userId: true },
+    });
+
+    for (const lp of lawyerProfiles) {
+      const chosenIds = pickRandomAreas();
+      await prisma.lawyerPracticeArea.deleteMany({ where: { lawyerId: lp.userId } });
+      await prisma.lawyerPracticeArea.createMany({
+        data: chosenIds.map((practiceAreaId) => ({
+          lawyerId: lp.userId,
+          practiceAreaId,
+        })),
+        skipDuplicates: true,
+      });
+    }
+
+    const firms = await prisma.firm.findMany({ select: { id: true } });
+
+    for (const firm of firms) {
+      const chosenIds = pickRandomAreas();
+      await prisma.firmPracticeArea.deleteMany({ where: { firmId: firm.id } });
+      await prisma.firmPracticeArea.createMany({
+        data: chosenIds.map((practiceAreaId) => ({
+          firmId: firm.id,
+          practiceAreaId,
+        })),
+        skipDuplicates: true,
+      });
+    }
+
+    console.log(
+      `✅ Случайные сферы назначены: юристов — ${lawyerProfiles.length}, контор — ${firms.length}`,
+    );
+  }
+
   console.log('Сидирование успешно завершено.');
 }
 

@@ -1,5 +1,5 @@
 // path: backend/src/modules/auth/dto/register.dto.ts
-import { IsEmail, IsString, MinLength, IsBoolean, IsOptional, Equals, IsNotEmpty } from 'class-validator';
+import { IsEmail, IsString, MinLength, IsBoolean, IsOptional, Equals, IsNotEmpty, IsArray, IsUUID } from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class RegisterBaseDto {
@@ -41,6 +41,11 @@ export class RegisterLawyerDto extends RegisterBaseDto {
   @IsString()
   @IsOptional()
   firmId?: string;  // Необязательное поле привязки к конторе
+
+  @IsOptional()
+  @IsArray()
+  @IsUUID('all', { each: true })
+  practiceAreaIds?: string[];
 }
 
 export class RegisterFirmDto extends RegisterBaseDto {
@@ -51,5 +56,10 @@ export class RegisterFirmDto extends RegisterBaseDto {
   @IsString()
   @IsNotEmpty({ message: "УнП обязателен "})
   unp: string;
+
+  @IsOptional()
+  @IsArray()
+  @IsUUID('all', { each: true })
+  practiceAreaIds?: string[];
 }
 

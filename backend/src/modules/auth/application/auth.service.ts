@@ -80,8 +80,18 @@ export class AuthService {
           role: 'PRIVATE_LAWYER',
           status: 'ACTIVE',
           lawyerProfile: {
-            create: {} // verificationStatus по умолчанию PENDING
-          }
+            create: {
+              ...(dto.practiceAreaIds?.length
+                ? {
+                    practiceAreas: {
+                      create: dto.practiceAreaIds.map((practiceAreaId) => ({
+                        practiceAreaId,
+                      })),
+                    },
+                  }
+                : {}),
+            },
+          },
         },
         include: { lawyerProfile: true }
       });
@@ -119,8 +129,17 @@ export class AuthService {
             create: {
               name: dto.companyName,
               unp: dto.unp,
-            }
-          }
+              ...(dto.practiceAreaIds?.length
+                ? {
+                    practiceAreas: {
+                      create: dto.practiceAreaIds.map((practiceAreaId) => ({
+                        practiceAreaId,
+                      })),
+                    },
+                  }
+                : {}),
+            },
+          },
         },
         include: { ownedFirm: true }
       });
