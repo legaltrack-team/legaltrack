@@ -2,7 +2,7 @@
 import 'multer';
 import { Injectable, BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../../database/prisma.service';
-import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
+import { StorageService } from '../../../common/storage/storage.service';
 import { ConfigService } from '@nestjs/config';
 import { AuditService } from '../../audit/audit.service';
 import { NotificationsService } from '../../notifications/notifications.service';
@@ -13,8 +13,6 @@ import * as path from 'path';
 
 @Injectable()
 export class VerificationService {
-  private s3: S3Client;
-  private bucket: string;
 
   constructor(
     private prisma: PrismaService,
@@ -22,36 +20,18 @@ export class VerificationService {
     private audit: AuditService,
     private txContext: TransactionContext,
     private notifications: NotificationsService,
-  ) {
-    this.bucket = this.config.get<string>('S3_BUCKET') || 'legaltrack-credentials';
-    this.s3 = new S3Client({
-      endpoint: this.config.get<string>('S3_ENDPOINT') || 'http://127.0.0.1:8333',
-      region: 'us-east-1',
-      // Если ключи не заданы в docker-compose, используем dummy-значения
-      credentials: {
-        accessKeyId: this.config.get<string>('S3_ACCESS_KEY') || 'dummy_key',
-        secretAccessKey: this.config.get<string>('S3_SECRET_KEY') || 'dummy_secret',
-      },
-      forcePathStyle: true,
-    });
-  }
+    private storage: StorageService,
+  ) {}
 
   async uploadCredential(userId: string, role: string, file: Express.Multer.File, dto: UploadCredentialDto) {
     this.validateDocumentTypeByRole(role, dto.type);
 
-    const ext = path.extname(file.originalname).toLowerCase();
-    if (!['.pdf', '.jpg', '.jpeg', '.png'].includes(ext)) {
-      throw new BadRequestException('Недопустимый формат файла. Разрешены только PDF, JPG, PNG');
-    }
-
-    const key = `credentials/${userId}/${uuidv4()}${ext}`;
-
-    await this.s3.send(new PutObjectCommand({
-      Bucket: this.bucket,
-      Key: key,
-      Body: file.buffer,
-      ContentType: file.mimetype,
-    }));
+    const key = await this.storage.uploadFile(file, {
+      folder: `credentials/${userId}`,
+      allowedExtensions: ['.jpg', '.jpeg', '.png', '.webp', '.pdf'],
+      allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'],
+      maxSizeBytes: 10 * 1024 * 1024, // 10 MB
+    });
 
     return this.txContext.run(this.prisma, async () => {
       // Инвалидируем старые заявки при повторной загрузке
