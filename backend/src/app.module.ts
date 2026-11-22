@@ -4,6 +4,7 @@ import { ContextModule } from './common/context/context.module';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { ThrottlerStorageRedisService } from '@nest-lab/throttler-storage-redis';
 import Redis from 'ioredis';
+import { StorageService } from './common/storage/storage.service';
 import { MeModule } from './modules/me/me.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
@@ -64,6 +65,7 @@ import { RolesGuard } from './common/guards/roles.guard';
     }),
     DatabaseModule,
     ContextModule,
+    StorageService,
     AuthModule,
     MeModule,
     UsersModule,

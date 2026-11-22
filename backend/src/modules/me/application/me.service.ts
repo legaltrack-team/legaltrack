@@ -1,8 +1,16 @@
 // path: backend/src/modules/me/application/me.service.ts
-import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
+import 'multer';
+import {
+  Injectable,
+  NotFoundException,
+  ForbiddenException,
+  BadRequestException,
+} from '@nestjs/common';
+import * as argon2 from 'argon2';
 import { PrismaService } from '../../../database/prisma.service';
 import { TransactionContext } from '../../../database/transaction.context';
 import { AuditService } from '../../audit/audit.service';
+import { StorageService } from '../../../common/storage/storage.service';
 import { UserRole } from '@prisma/client';
 import { UpdateMeDto } from '../dto/update-me.dto';
 
@@ -12,6 +20,7 @@ export class MeService {
     private readonly prisma: PrismaService,
     private readonly txContext: TransactionContext,
     private readonly audit: AuditService,
+    private readonly storage: StorageService,
   ) {}
 
   async getMe(userId: string) {
@@ -65,18 +74,81 @@ export class MeService {
     };
   }
 
-  async updateMe(userId: string, role: UserRole, dto: UpdateMeDto) {
+  async updateMe(
+    userId: string,
+    role: UserRole,
+    dto: UpdateMeDto,
+    file?: Express.Multer.File,
+  ) {
+    // Работник конторы через PATCH /me меняет только пароль
     if (role === 'FIRM_LAWYER') {
-      throw new ForbiddenException(
-        'Работник конторы не может редактировать свой профиль напрямую',
-      );
+      const hasNonPasswordFields =
+        Boolean(file) ||
+        dto.fullName !== undefined ||
+        dto.phone !== undefined ||
+        dto.photoKey !== undefined ||
+        dto.description !== undefined ||
+        dto.contacts !== undefined ||
+        dto.legalConsultationName !== undefined ||
+        dto.practiceSince !== undefined ||
+        dto.firmName !== undefined ||
+        dto.logoKey !== undefined ||
+        dto.practiceAreaIds !== undefined;
+
+      if (hasNonPasswordFields || !dto.password) {
+        throw new ForbiddenException(
+          'Работник конторы через PATCH /me может изменить только пароль',
+        );
+      }
+
+      const passwordHash = await argon2.hash(dto.password);
+
+      return this.txContext.run(this.prisma, async () => {
+        await this.prisma.user.update({
+          where: { id: userId },
+          data: { passwordHash },
+        });
+
+        await this.audit.record({
+          action: 'PASSWORD_CHANGED',
+          entityType: 'USER',
+          entityId: userId,
+          after: { updatedFields: ['password'] },
+        });
+
+        return this.getMe(userId);
+      });
+    }
+
+    if (dto.practiceAreaIds?.length) {
+      const foundAreas = await this.prisma.practiceArea.findMany({
+        where: { id: { in: dto.practiceAreaIds } },
+        select: { id: true },
+      });
+      if (foundAreas.length !== dto.practiceAreaIds.length) {
+        throw new BadRequestException('Одна или несколько сфер права не найдены');
+      }
+    }
+
+    let uploadedImageKey: string | undefined;
+    if (file) {
+      const folder = role === 'FIRM' ? `firms/${userId}/logo` : `lawyers/${userId}/avatar`;
+      uploadedImageKey = await this.storage.uploadImage(file, folder, 5);
     }
 
     return this.txContext.run(this.prisma, async () => {
       const userData: any = {};
       if (dto.fullName !== undefined) userData.fullName = dto.fullName;
       if (dto.phone !== undefined) userData.phone = dto.phone;
-      if (dto.photoKey !== undefined) userData.photoKey = dto.photoKey;
+      if (dto.password !== undefined) {
+        userData.passwordHash = await argon2.hash(dto.password);
+      }
+      if (role === 'PRIVATE_LAWYER') {
+        if (uploadedImageKey) userData.photoKey = uploadedImageKey;
+        else if (dto.photoKey !== undefined) userData.photoKey = dto.photoKey;
+      } else if (dto.photoKey !== undefined) {
+        userData.photoKey = dto.photoKey;
+      }
 
       if (Object.keys(userData).length > 0) {
         await this.prisma.user.update({
@@ -124,8 +196,9 @@ export class MeService {
         const firmData: any = {};
         if (dto.firmName !== undefined) firmData.name = dto.firmName;
         if (dto.description !== undefined) firmData.description = dto.description;
-        if (dto.logoKey !== undefined) firmData.logoKey = dto.logoKey;
         if (dto.contacts !== undefined) firmData.contacts = dto.contacts;
+        if (uploadedImageKey) firmData.logoKey = uploadedImageKey;
+        else if (dto.logoKey !== undefined) firmData.logoKey = dto.logoKey;
 
         if (Object.keys(firmData).length > 0) {
           await this.prisma.firm.update({
@@ -152,7 +225,12 @@ export class MeService {
         action: 'PROFILE_UPDATED',
         entityType: 'USER',
         entityId: userId,
-        after: { updatedFields: Object.keys(dto) },
+        after: {
+          updatedFields: [
+            ...Object.keys(dto).filter((k) => k !== 'password'),
+            ...(file ? ['file'] : []),
+          ],
+        },
       });
 
       return this.getMe(userId);
