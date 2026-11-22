@@ -1,0 +1,83 @@
+// path: backend/src/common/storage/storage.service.ts
+import 'multer';
+import { Injectable, BadRequestException } from '@nestjs/common'
+import { ConfigService } from '@nestjs/config';
+import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
+import { v4 as uuidv4 } from 'uuid';
+import * as path from 'path';
+
+export interface UploadFileOptions {
+  folder: string;
+  allowedExtensions: string[];
+  allowedMimeTypes?: string[];
+  maxSizeBytes: number;
+  bucket?: string;
+}
+
+@Injectable()
+export class StorageService {
+  private readonly s3: S3Client;
+  private readonly defaultBucket: string;
+
+  constructor(private readonly config: ConfigService) {
+    this.defaultBucket = this.config.get<string>('S3_BUCKET') || 'legaltrack-credentials';
+    this.s3 = new S3Client({
+      endpoint: this.config.get<string>('S3_ENDPOINT') || 'http://127.0.0.1:8333',
+      region: this.config.get<string>('S3_REGION') || 'us-east-1',
+      credentials: {
+        accessKeyId: this.config.get<string>('S3_ACCESS_KEY') || 'dummy_key',
+        secretAccessKey: this.config.get<string>('S3_SECRET_KEY') || 'dummy_secret',
+      },
+      forcePathStyle: true,
+    });
+  }
+
+  async uploadFile(file: Express.Multer.File, options: UploadFileOptions): Promise<string> {
+    if (!file) {
+      throw new BadRequestException('Файл не передан');
+    }
+
+    if (file.size > options.maxSizeBytes) {
+      const maxMb = (options.maxSizeBytes / (1024 * 1024)).toFixed(1);
+      throw new BadRequestException(`Размер файла превышает допустимый лимит (${maxMb} МБ)`);
+    }
+
+    const ext = path.extname(file.originalname).toLowerCase();
+    const normalizedAllowedExt = options.allowedExtensions.map((e) =>
+      e.startsWith('.') ? e.toLowerCase() : `.${e.toLowerCase()}`,
+    );
+
+    if (!normalizedAllowedExt.includes(ext)) {
+      throw new BadRequestException(
+        `Недопустимый формат файла. Разрешены: ${normalizedAllowedExt.join(', ')}`,
+      );
+    }
+
+    if (options.allowedMimeTypes && !options.allowedMimeTypes.includes(file.mimetype.toLowerCase())) {
+      throw new BadRequestException(`Недопустимый MIME-тип файла: ${file.mimetype}`);
+    }
+
+    const bucket = options.bucket || this.defaultBucket;
+    const key = `${options.folder}/${uuidv4()}${ext}`;
+
+    await this.s3.send(
+      new PutObjectCommand({
+        Bucket: bucket,
+        Key: key,
+        Body: file.buffer,
+        ContentType: file.mimetype,
+      }),
+    );
+
+    return key;
+  }
+
+  async uploadImage(file: Express.Multer.File, folder: string, maxSizeMb = 5): Promise<string> {
+    return this.uploadFile(file, {
+      folder,
+      allowedExtensions: ['.jpg', '.jpeg', '.png', '.webp'],
+      allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
+      maxSizeBytes: maxSizeMb * 1024 * 1024,
+    });
+  }
+}
