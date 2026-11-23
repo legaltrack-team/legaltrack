@@ -124,8 +124,7 @@ const router = createRouter({
       path: '/firm',
       name: 'firm',
       meta: { title: 'Личный кабинет', roles: ['FIRM'] },
-      component: () =>
-        import('@/pages/verification-status').then((module) => module.VerificationStatusPage),
+      component: () => import('@/pages/firm-cabinet'),
     },
     {
       path: '/admin/verifications',
