@@ -77,6 +77,36 @@ export class NotificationsService {
     });
   }
 
+  async sendStageUpdated(
+    email: string,
+    params: {
+      caseNumber: string;
+      caseTitle: string;
+      stageTitle: string;
+      clientNote?: string | null;
+      reason: 'STAGE_ACTIVATED' | 'STAGE_NOTE_UPDATED';
+    },
+  ) {
+    const subject =
+      params.reason === 'STAGE_ACTIVATED'
+        ? `Новый текущий этап по делу ${params.caseNumber} - LegalTrack`
+        : `Обновлено пояснение по этапу дела ${params.caseNumber} - LegalTrack`;
+
+    const noteBlock = params.clientNote?.trim()
+      ? `<p><b>Пояснение юриста:</b><br/>${params.clientNote.trim()}</p>`
+      : '';
+
+    await this.sendMail({
+      to: email,
+      subject,
+      html: `
+        <h2>Обновление по делу «${params.caseTitle}» (${params.caseNumber})</h2>
+        <p>Текущий этап: <b>${params.stageTitle}</b></p>
+        ${noteBlock}
+      `,
+    });
+  }
+
   private async sendMail(options: nodemailer.SendMailOptions) {
     try {
       const from = this.configService.get<string>('SMTP_FROM') || '"LegalTrack" <noreply@legaltrack.com>';
