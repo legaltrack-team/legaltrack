@@ -11,6 +11,13 @@ import { ValidationPipe } from '@nestjs/common';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
 
+  app.enableCors({
+    origin: ['http://localhost:5173'],           // whitelist, а не '*' (ТЗ §7)
+    methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Request-Id'],
+    exposedHeaders: ['X-Request-Id'],            // иначе браузер скроет этот заголовок ответа от JS
+    // credentials: true,                        // только если refresh-токен лежит в cookie
+  });
   app.useLogger(app.get(Logger));
   app.useGlobalInterceptors(new LoggerErrorInterceptor());
   app.useGlobalInterceptors(new RequestIdInterceptor());
