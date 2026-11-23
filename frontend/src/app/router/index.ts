@@ -118,8 +118,7 @@ const router = createRouter({
       path: '/profile',
       name: 'profile',
       meta: { title: 'Профиль', roles: ['CLIENT', 'PRIVATE_LAWYER', 'FIRM_LAWYER'] },
-      component: () =>
-        import('@/pages/verification-status').then((module) => module.VerificationStatusPage),
+      component: () => import('./ProfileRoute.vue'),
     },
     {
       path: '/firm',
