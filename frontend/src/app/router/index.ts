@@ -100,7 +100,7 @@ const router = createRouter({
       path: '/cases',
       name: 'cases',
       meta: { title: 'Дела', roles: ['CLIENT', 'PRIVATE_LAWYER', 'FIRM', 'FIRM_LAWYER'] },
-      component: section,
+      component: () => import('@/pages/cases'),
     },
     {
       path: '/chats',
