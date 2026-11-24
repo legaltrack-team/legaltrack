@@ -16,8 +16,12 @@ import { assertCaseStatusTransition } from '../domain/case-status.machine';
 import { CaseAccessPolicy } from '../domain/сase-access.policy';
 import { GetCasesQueryDto } from '../dto/case-query.dto';
 import { buildStageProgress, resolveCaseUpdatedAt } from '../domain/case-view.mapper';
-import { fi } from 'zod/v4/locales';
-import { number } from 'zod';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import {
+  CaseCompletedEvent,
+  CaseStatusChangedEvent,
+  DOMAIN_EVENTS,
+} from '../../../common/events';
 
 @Injectable()
 export class CasesService {
@@ -25,7 +29,8 @@ export class CasesService {
   constructor(
     private prisma: PrismaService,
     private audit: AuditService,
-    private txContext: TransactionContext
+    private txContext: TransactionContext,
+    private eventEmitter: EventEmitter2,
   ) { this.accessPolicy = new CaseAccessPolicy(this.prisma); }
 
   async createCase(userId: string, role: UserRole, dto: CreateCaseDto) {
@@ -110,8 +115,8 @@ export class CasesService {
     assertCaseStatusTransition(existing.status, dto.status);
 
     const now = new Date();
-    return this.txContext.run(this.prisma, async () => {
-      const updated = await this.prisma.case.update({
+    const updated = await this.txContext.run(this.prisma, async () => {
+      const record = await this.prisma.case.update({
         where: { id: caseId },
         data: {
           status: dto.status,
@@ -124,14 +129,48 @@ export class CasesService {
       await this.audit.record({
         action: 'CASE_STATUS_CHANGED',
         entityType: 'CASE',
-        entityId: updated.id,
-        caseId: updated.id,
+        entityId: record.id,
+        caseId: record.id,
         before: { status: existing.status },
-        after: { status: updated.status },
+        after: { status: record.status },
       });
 
-      return updated;
+      return record;
     });
+
+    const basePayload = {
+      caseId: updated.id,
+      caseNumber: updated.number,
+      caseTitle: updated.title,
+      clientId: updated.clientId,
+      clientLinkStatus: updated.clientLinkStatus,
+      lawyerId: updated.lawyerId,
+      firmId: updated.firmId,
+      occurredAt: now,
+    };
+
+    this.eventEmitter.emit(
+      DOMAIN_EVENTS.CASE_STATUS_CHANGED,
+      new CaseStatusChangedEvent({
+        ...basePayload,
+        previousStatus: existing.status,
+        newStatus: updated.status,
+        actorId: userId,
+        actorRole: role,
+      }),
+    );
+
+    if (updated.status === 'COMPLETED') {
+      this.eventEmitter.emit(
+        DOMAIN_EVENTS.CASE_COMPLETED,
+        new CaseCompletedEvent({
+          ...basePayload,
+          completedAt: updated.completedAt ?? now,
+        }),
+      );
+    }
+
+    return updated;
   }
 
   async deleteDraft(caseId: string, userId: string, role: UserRole) {
