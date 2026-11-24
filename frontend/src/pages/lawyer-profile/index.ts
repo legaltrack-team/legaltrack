@@ -1,0 +1,1 @@
+export { default as LawyerProfilePage } from './ui/LawyerProfilePage.vue'
