@@ -21,6 +21,8 @@ import {
   UpdateCaseStageDto,
   ReorderCaseStagesDto,
 } from '../dto/stage.dto';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { CaseStageActivatedEvent, DOMAIN_EVENTS } from '../../../common/events';
 
 @Injectable()
 export class StagesService {
@@ -31,6 +33,7 @@ export class StagesService {
     private readonly txContext: TransactionContext,
     private readonly audit: AuditService,
     private readonly notifications: NotificationsService,
+    private readonly eventEmitter: EventEmitter2,
   ) {
     this.accessPolicy = new CaseAccessPolicy(this.prisma);
   }
@@ -325,6 +328,25 @@ export class StagesService {
 
     const activatedStage = allStages.find((s) => s.id === stageId);
     if (activatedStage && target.status !== 'ACTIVE') {
+      this.eventEmitter.emit(
+        DOMAIN_EVENTS.CASE_STAGE_ACTIVATED,
+        new CaseStageActivatedEvent({
+          caseId: existingCase.id,
+          caseNumber: existingCase.number,
+          caseTitle: existingCase.title,
+          stageId: activatedStage.id,
+          stageOrder: activatedStage.order,
+          stageTitle: activatedStage.title,
+          clientNote: activatedStage.clientNote,
+          clientId: existingCase.clientId,
+          clientLinkStatus: existingCase.clientLinkStatus,
+          lawyerId: existingCase.lawyerId,
+          firmId: existingCase.firmId,
+          actorId: userId,
+          occurredAt: now,
+        }),
+      );
+
       await this.notifyClientOnStageChange(existingCase, activatedStage, 'STAGE_ACTIVATED');
     }
 

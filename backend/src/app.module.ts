@@ -34,6 +34,7 @@ import { RequestContextMiddleware } from './common/middlewares/request-context.m
 import { CaslModule } from './common/policies/casl.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { RolesGuard } from './common/guards/roles.guard';
+import { EventEmitterModule } from '@nestjs/event-emitter';
 
 @Module({
   imports: [
@@ -52,6 +53,7 @@ import { RolesGuard } from './common/guards/roles.guard';
         : undefined,
       }
     }),
+    EventEmitterModule.forRoot(),
     ThrottlerModule.forRoot({
       throttlers: [
         {
