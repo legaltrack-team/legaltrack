@@ -35,6 +35,7 @@ import { CaslModule } from './common/policies/casl.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { RolesGuard } from './common/guards/roles.guard';
 import { EventEmitterModule } from '@nestjs/event-emitter';
+import { ClientsModule } from './modules/clients/clients.module';
 
 @Module({
   imports: [
@@ -70,6 +71,7 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
     StorageModule,
     AuthModule,
     MeModule,
+    ClientsModule,
     UsersModule,
     VerificationModule,
     CatalogModule,
