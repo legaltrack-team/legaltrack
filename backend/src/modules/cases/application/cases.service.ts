@@ -7,7 +7,7 @@ import {
   ConflictException,
 } from '@nestjs/common';
 import { PrismaService } from '../../../database/prisma.service';
-import { CaseStatus, ClientLinkStatus, UserRole } from '@prisma/client';
+import { UserRole } from '@prisma/client';
 import { TransactionContext } from '../../../database/transaction.context';
 import { AuditService } from '../../audit/audit.service';
 import { generateCaseNumber } from '../../../common/utils/case-number.util';
@@ -205,7 +205,7 @@ export class CasesService {
 
     const where: any = {
       deletedAt: null,
-    }
+    };
 
     // 1. Область видимости по роли
     if (role === "CLIENT") {
@@ -232,8 +232,22 @@ export class CasesService {
       } else if (query.lawyerId) {
         where.lawyerId = query.lawyerId;
       }
+
+      // FR-36: scope=archived для конторы
+      if (query.scope === "archived") {
+        where.status = { in: ['COMPLETED', 'CANCELLED'] };
+      } else if (query.scope === "active") {
+        where.status = { notIn: ['COMPLETED', 'CANCELLED'] };
+      }
     } else if (role === "PRIVATE_LAWYER" || role === "FIRM_LAWYER") {
       where.lawyerId = userId;
+
+      // FR-36: scope=archived для юриста
+      if (query.scope === "archived") {
+        where.status = { in: ['COMPLETED', 'CANCELLED'] };
+      } else if (query.scope === "active") {
+        where.status = { notIn: ['COMPLETED', 'CANCELLED'] };
+      }
     } else if (role === "ADMIN") {
       if (query.lawyerId) {
         where.lawyerId = query.lawyerId;
@@ -252,16 +266,66 @@ export class CasesService {
     if (role !== 'CLIENT' && query.clientId) {
       where.clientId = query.clientId;
     }
+
+    // FR-36: staleOnly — без обновлений > 14 дней
     if (query.staleOnly) {
       const fourteenDaysAgo = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000);
       where.lastUpdatedAt = { lt: fourteenDaysAgo };
     }
+
+    // FR-36: поиск по номеру, названию и email клиента (для юриста/конторы)
     if (query.q?.trim()) {
       const search = query.q.trim();
-      where.OR = [
-        { number: { contains: search, mode: 'insensitive' } },
-        { title: { contains: search, mode: 'insensitive' } },
-      ];
+
+      // Для ролей с доступом к делам (не клиент) ищем ещё по email клиента
+      if (role !== 'CLIENT') {
+        const clientUsers = await this.prisma.user.findMany({
+          where: {
+            role: 'CLIENT',
+            OR: [
+              { email: { contains: search, mode: 'insensitive' } },
+              { fullName: { contains: search, mode: 'insensitive' } },
+            ],
+          },
+          select: { id: true },
+        });
+
+        const matchingClientIds = clientUsers.map((u) => u.id);
+
+        where.OR = [
+          { number: { contains: search, mode: 'insensitive' } },
+          { title: { contains: search, mode: 'insensitive' } },
+          ...(matchingClientIds.length > 0
+            ? [{ clientId: { in: matchingClientIds } }]
+            : []),
+        ];
+
+        // Trigram-search для number и title, если contains недостаточно
+        if (search.length >= 3) {
+          try {
+            const fuzzyRows = await this.prisma.$queryRaw<{ id: string }[]>`
+              SELECT c.id
+              FROM cases c
+              WHERE c.deleted_at IS NULL
+                AND (
+                  similarity(c.number, ${search}) >= 0.3
+                  OR similarity(c.title, ${search}) >= 0.3
+                )
+            `;
+            const fuzzyIds = fuzzyRows.map((r) => r.id);
+            if (fuzzyIds.length > 0) {
+              where.OR.push({ id: { in: fuzzyIds } });
+            }
+          } catch {
+            // trigram extension may not be available, fallback to ILIKE
+          }
+        }
+      } else {
+        where.OR = [
+          { number: { contains: search, mode: 'insensitive' } },
+          { title: { contains: search, mode: 'insensitive' } },
+        ];
+      }
     }
 
     const [total, rows] = await Promise.all([

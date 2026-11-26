@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "sessionId": "session-73c1224e-6437-4e39-8346-471ad8a3d5a5",
+  "cwd": "/home/benjamin/Проекты/LegalTrack/legaltrack",
+  "updatedAt": 1795512645603,
+  "checkpoints": [
+    {
+      "turn": 1,
+      "commit": "e3f2e7367cd25022d13856683f356f202c25ddd1",
+      "parent": "e3f2e7367cd25022d13856683f356f202c25ddd1",
+      "time": 1795512604245,
+      "untracked": [],
+      "truncated": false
+    },
+    {
+      "turn": 2,
+      "commit": "e3f2e7367cd25022d13856683f356f202c25ddd1",
+      "parent": "e3f2e7367cd25022d13856683f356f202c25ddd1",
+      "time": 1795512645443,
+      "untracked": [],
+      "truncated": false
+    }
+  ],
+  "rolls": [],
+  "undos": []
+}

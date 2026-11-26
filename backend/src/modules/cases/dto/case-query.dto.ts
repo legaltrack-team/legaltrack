@@ -11,6 +11,7 @@ import {
   IsBoolean,
   IsIn,
 } from 'class-validator';
+import { ApiPropertyOptional } from '@nestjs/swagger';
 import { CaseStatus } from '@prisma/client';
 
 const toBoolean = ({ value }: { value: unknown }) => {
@@ -20,12 +21,14 @@ const toBoolean = ({ value }: { value: unknown }) => {
 };
 
 export class GetCasesQueryDto {
+  @ApiPropertyOptional({ description: 'Номер страницы (1-based)', default: 1 })
   @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
   page: number = 1;
 
+  @ApiPropertyOptional({ description: 'Элементов на странице (макс. 100)', default: 20 })
   @IsOptional()
   @Type(() => Number)
   @IsInt()
@@ -33,42 +36,66 @@ export class GetCasesQueryDto {
   @Max(100)
   limit: number = 20;
 
+  @ApiPropertyOptional({
+    description: 'Фильтр по статусу дела',
+    enum: CaseStatus,
+  })
   @IsOptional()
   @IsEnum(CaseStatus)
   status?: CaseStatus;
 
+  @ApiPropertyOptional({ description: 'Фильтр по типу дела (UUID)' })
   @IsOptional()
   @IsUUID()
   caseTypeId?: string;
 
-  // Для юриста/конторы: фильтр по клиенту
+  @ApiPropertyOptional({
+    description: 'Фильтр по клиенту (UUID, для юриста/конторы/админа)',
+  })
   @IsOptional()
   @IsUUID()
   clientId?: string;
 
-  // Для конторы: фильтр по работнику
+  @ApiPropertyOptional({
+    description: 'Фильтр по работнику конторы (UUID, для конторы)',
+  })
   @IsOptional()
   @IsUUID()
   lawyerId?: string;
 
-  // Для конторы: дела без назначенного юриста
+  @ApiPropertyOptional({
+    description: 'Только дела без назначенного юриста (для конторы)',
+    default: false,
+  })
   @IsOptional()
   @Transform(toBoolean)
   @IsBoolean()
   unassigned?: boolean;
 
-  // FR-36: без обновлений > 14 дней (по Case.lastUpdatedAt)
+  @ApiPropertyOptional({
+    description:
+      'Только дела без обновлений > 14 дней (по Case.lastUpdatedAt)',
+    default: false,
+  })
   @IsOptional()
   @Transform(toBoolean)
   @IsBoolean()
   staleOnly?: boolean;
 
-  // FR-36: поиск по номеру и названию
+  @ApiPropertyOptional({
+    description:
+      'Поиск по номеру дела, названию или email клиента (ILIKE + trigram)',
+  })
   @IsOptional()
   @IsString()
   q?: string;
 
-  // FR-35: для клиента — активные или архивные (по умолчанию активные: не COMPLETED и не CANCELLED)
+  @ApiPropertyOptional({
+    description:
+      'Область видимости: active — активные дела, archived — завершённые/отменённые',
+    enum: ['active', 'archived'],
+    default: 'active',
+  })
   @IsOptional()
   @IsIn(['active', 'archived'])
   scope?: 'active' | 'archived';

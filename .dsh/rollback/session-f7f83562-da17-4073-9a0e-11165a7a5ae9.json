@@ -1,0 +1,162 @@
+{
+  "version": 2,
+  "sessionId": "session-f7f83562-da17-4073-9a0e-11165a7a5ae9",
+  "cwd": "/home/benjamin/Проекты/LegalTrack/legaltrack",
+  "updatedAt": 1795686179052,
+  "checkpoints": [
+    {
+      "turn": 1,
+      "commit": "e3f2e7367cd25022d13856683f356f202c25ddd1",
+      "parent": "e3f2e7367cd25022d13856683f356f202c25ddd1",
+      "time": 1795511448802,
+      "untracked": [],
+      "truncated": false
+    },
+    {
+      "turn": 2,
+      "commit": "e3f2e7367cd25022d13856683f356f202c25ddd1",
+      "parent": "e3f2e7367cd25022d13856683f356f202c25ddd1",
+      "time": 1795511494874,
+      "untracked": [],
+      "truncated": false
+    },
+    {
+      "turn": 3,
+      "commit": "e3f2e7367cd25022d13856683f356f202c25ddd1",
+      "parent": "e3f2e7367cd25022d13856683f356f202c25ddd1",
+      "time": 1795511818095,
+      "untracked": [],
+      "truncated": false
+    },
+    {
+      "turn": 4,
+      "commit": "e3f2e7367cd25022d13856683f356f202c25ddd1",
+      "parent": "e3f2e7367cd25022d13856683f356f202c25ddd1",
+      "time": 1795511826168,
+      "untracked": [],
+      "truncated": false
+    },
+    {
+      "turn": 5,
+      "commit": "e3f2e7367cd25022d13856683f356f202c25ddd1",
+      "parent": "e3f2e7367cd25022d13856683f356f202c25ddd1",
+      "time": 1795511968956,
+      "untracked": [],
+      "truncated": false
+    },
+    {
+      "turn": 6,
+      "commit": "e3f2e7367cd25022d13856683f356f202c25ddd1",
+      "parent": "e3f2e7367cd25022d13856683f356f202c25ddd1",
+      "time": 1795512072494,
+      "untracked": [],
+      "truncated": false
+    },
+    {
+      "turn": 7,
+      "commit": "e3f2e7367cd25022d13856683f356f202c25ddd1",
+      "parent": "e3f2e7367cd25022d13856683f356f202c25ddd1",
+      "time": 1795512412103,
+      "untracked": [],
+      "truncated": false
+    },
+    {
+      "turn": 8,
+      "commit": "e3f2e7367cd25022d13856683f356f202c25ddd1",
+      "parent": "e3f2e7367cd25022d13856683f356f202c25ddd1",
+      "time": 1795512476642,
+      "untracked": [],
+      "truncated": false
+    },
+    {
+      "turn": 9,
+      "commit": "e3f2e7367cd25022d13856683f356f202c25ddd1",
+      "parent": "e3f2e7367cd25022d13856683f356f202c25ddd1",
+      "time": 1795512583767,
+      "untracked": [],
+      "truncated": false
+    },
+    {
+      "turn": 10,
+      "commit": "e3f2e7367cd25022d13856683f356f202c25ddd1",
+      "parent": "e3f2e7367cd25022d13856683f356f202c25ddd1",
+      "time": 1795512978199,
+      "untracked": [],
+      "truncated": false
+    },
+    {
+      "turn": 11,
+      "commit": "e3f2e7367cd25022d13856683f356f202c25ddd1",
+      "parent": "e3f2e7367cd25022d13856683f356f202c25ddd1",
+      "time": 1795512989387,
+      "untracked": [],
+      "truncated": false
+    },
+    {
+      "turn": 12,
+      "commit": "e3f2e7367cd25022d13856683f356f202c25ddd1",
+      "parent": "e3f2e7367cd25022d13856683f356f202c25ddd1",
+      "time": 1795681357767,
+      "untracked": [],
+      "truncated": false,
+      "after": {
+        "commit": "be67e8278dc1925f55cca53fc1559b745f4e85c2",
+        "time": 1795681563665
+      }
+    },
+    {
+      "turn": 13,
+      "commit": "be67e8278dc1925f55cca53fc1559b745f4e85c2",
+      "parent": "be67e8278dc1925f55cca53fc1559b745f4e85c2",
+      "time": 1795683985164,
+      "untracked": [
+        "backend/prisma/migrations/20261126082313_add_cases_search_indexes/migration.sql",
+        "backend/test/cases-filter.e2e-spec.ts"
+      ],
+      "truncated": false,
+      "after": {
+        "commit": "897b725f999f3b30131f1920f899aa172c7bd4d3",
+        "time": 1795684229999
+      }
+    },
+    {
+      "turn": 14,
+      "commit": "897b725f999f3b30131f1920f899aa172c7bd4d3",
+      "parent": "897b725f999f3b30131f1920f899aa172c7bd4d3",
+      "time": 1795684660223,
+      "untracked": [
+        "backend/prisma/migrations/20261126082313_add_cases_search_indexes/migration.sql",
+        "backend/test/cases-filter.e2e-spec.ts"
+      ],
+      "truncated": false,
+      "after": {
+        "commit": "bc323377384a24fa9327aaa9d5526dea3511b072",
+        "time": 1795685796644
+      }
+    },
+    {
+      "turn": 15,
+      "commit": "bc323377384a24fa9327aaa9d5526dea3511b072",
+      "parent": "bc323377384a24fa9327aaa9d5526dea3511b072",
+      "time": 1795685884030,
+      "untracked": [
+        "backend/prisma/migrations/20261126082313_add_cases_search_indexes/migration.sql",
+        "backend/test/cases-filter.e2e-spec.ts"
+      ],
+      "truncated": false
+    },
+    {
+      "turn": 16,
+      "commit": "bc323377384a24fa9327aaa9d5526dea3511b072",
+      "parent": "bc323377384a24fa9327aaa9d5526dea3511b072",
+      "time": 1795686178889,
+      "untracked": [
+        "backend/prisma/migrations/20261126082313_add_cases_search_indexes/migration.sql",
+        "backend/test/cases-filter.e2e-spec.ts"
+      ],
+      "truncated": false
+    }
+  ],
+  "rolls": [],
+  "undos": []
+}
