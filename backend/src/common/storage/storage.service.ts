@@ -2,7 +2,12 @@
 import 'multer';
 import { Injectable, BadRequestException } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config';
-import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
+import {
+  S3Client,
+  PutObjectCommand,
+  GetObjectCommand,
+  DeleteObjectCommand,
+} from '@aws-sdk/client-s3';
 import { v4 as uuidv4 } from 'uuid';
 import * as path from 'path';
 
@@ -79,5 +84,28 @@ export class StorageService {
       allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
       maxSizeBytes: maxSizeMb * 1024 * 1024,
     });
+  }
+
+  async putObject(bucket: string, key: string, body: Buffer, mime: string, signal: AbortSignal) {
+    await this.s3.send(
+      new PutObjectCommand({ Bucket: bucket, Key: key, Body: body, ContentType: mime }),
+      { abortSignal: signal },
+    );
+  }
+
+  async getObject(bucket: string, key: string, signal: AbortSignal) {
+    const { Body } = await this.s3.send(
+      new GetObjectCommand({ Bucket: bucket, Key: key }),
+      { abortSignal: signal },
+    );
+    if (!Body) throw new Error('S3 returned an empty response body');
+    return Body.transformToWebStream();
+  }
+
+  async deleteObject(bucket: string, key: string, signal: AbortSignal) {
+    await this.s3.send(
+      new DeleteObjectCommand({ Bucket: bucket, Key: key }),
+      { abortSignal: signal },
+    );
   }
 }

@@ -27,6 +27,7 @@ model User {
   ownedFirm           Firm?          @relation("FirmOwner")
   lawyerProfile       LawyerProfile?
   consents            UserConsent[]
+  uploadedDocuments   Document[]
   refreshTokens       RefreshToken[]
   reviewedCredentials Credential[]   @relation("CredentialReviewer")
   clientCases         Case[]         @relation("CaseClient")
@@ -150,6 +151,7 @@ model UserConsent {
   revokedAt   DateTime?   @map("revoked_at") @db.Timestamptz(3)
 
   user User @relation(fields: [userId], references: [id])
+  documents Document[]
 
   @@index([userId, type])
   @@map("user_consents")
@@ -283,11 +285,41 @@ model Case {
   firm                Firm?          @relation(fields: [firmId], references: [id])
   stages              CaseStage[]
   linkRequests        ClientLinkRequest[]
+  documents           Document[]
 
   @@index([clientId, status])
   @@index([lawyerId, status])
   @@index([firmId, status])
   @@map("cases")
+}
+
+model Document {
+  id                   String         @id @default(uuid(7)) @db.Uuid
+  caseId               String         @map("case_id") @db.Uuid
+  name                 String
+  mime                 String
+  size                 Int
+  storageKey           String         @unique @map("storage_key")
+  checksum             String
+  uploadedBy           String         @map("uploaded_by") @db.Uuid
+  uploaderNameSnapshot String         @map("uploader_name_snapshot")
+  uploaderRole         UserRole       @map("uploader_role")
+  consentId            String?        @map("consent_id") @db.Uuid
+  status               DocumentStatus @default(SCANNING)
+  createdAt            DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  uploadConfirmedAt    DateTime?      @map("upload_confirmed_at") @db.Timestamptz(3)
+  cleanupStartedAt     DateTime?      @map("cleanup_started_at") @db.Timestamptz(3)
+  objectRemovedAt      DateTime?      @map("object_removed_at") @db.Timestamptz(3)
+  scanFailedAt         DateTime?      @map("scan_failed_at") @db.Timestamptz(3)
+
+  case     Case         @relation(fields: [caseId], references: [id])
+  uploader User         @relation(fields: [uploadedBy], references: [id])
+  consent  UserConsent? @relation(fields: [consentId], references: [id], onDelete: Restrict)
+
+  @@index([caseId])
+  @@index([consentId])
+  @@index([status, objectRemovedAt, uploadConfirmedAt, id])
+  @@map("documents")
 }
 
 model CaseStage {
@@ -422,6 +454,15 @@ enum CaseStatus {
   CANCELLED
 
   @@map("case_status")
+}
+
+enum DocumentStatus {
+  SCANNING
+  PENDING_REVIEW
+  ACCEPTED
+  INFECTED
+
+  @@map("document_status")
 }
 
 enum CaseStageStatus {

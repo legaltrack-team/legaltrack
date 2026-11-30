@@ -1,0 +1,3 @@
+export const DOCUMENT_UPLOAD_TIMEOUT_MS = 60_000;
+export const DOCUMENT_ABANDONED_MS = 15 * 60_000;
+export const DOCUMENT_PURGE_DEADLINE_MS = 15 * 24 * 60 * 60_000;
