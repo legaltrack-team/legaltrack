@@ -107,6 +107,14 @@ export class NotificationsService {
     });
   }
 
+  async sendDocumentPendingReview(email: string) {
+    await this.sendMail({
+      to: email,
+      subject: 'Новый документ на рассмотрении — LegalTrack',
+      text: 'Клиент загрузил документ. Откройте список документов дела в LegalTrack, чтобы принять решение.',
+    });
+  }
+
   private async sendMail(options: nodemailer.SendMailOptions) {
     try {
       const from = this.configService.get<string>('SMTP_FROM') || '"LegalTrack" <noreply@legaltrack.com>';

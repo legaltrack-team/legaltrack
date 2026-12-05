@@ -23,11 +23,13 @@ export interface UploadFileOptions {
 export class StorageService {
   private readonly s3: S3Client;
   private readonly defaultBucket: string;
+  private readonly endpoint: string;
 
   constructor(private readonly config: ConfigService) {
     this.defaultBucket = this.config.get<string>('S3_BUCKET') || 'legaltrack-credentials';
+    this.endpoint = this.config.get<string>('S3_ENDPOINT') || 'http://127.0.0.1:8333';
     this.s3 = new S3Client({
-      endpoint: this.config.get<string>('S3_ENDPOINT') || 'http://127.0.0.1:8333',
+      endpoint: this.endpoint,
       region: this.config.get<string>('S3_REGION') || 'us-east-1',
       credentials: {
         accessKeyId: this.config.get<string>('S3_ACCESS_KEY') || 'dummy_key',
@@ -107,5 +109,46 @@ export class StorageService {
       new DeleteObjectCommand({ Bucket: bucket, Key: key }),
       { abortSignal: signal },
     );
+  }
+
+  async presignDownload(bucket: string, key: string, expiresIn: number) {
+    const url = new URL(
+      this.config.get<string>('S3_DOWNLOAD_ENDPOINT') || this.endpoint,
+    );
+    const objectPath = [bucket, ...key.split('/')]
+      .map((part) => encodeURIComponent(part))
+      .join('/');
+    url.pathname = `${url.pathname.replace(/\/$/, '')}/${objectPath}`;
+    const signer = await this.s3.config.signer();
+    // The S3 SigV4 signer provides presign, while the SDK's generic signer interface only exposes sign.
+    const s3Signer = signer as typeof signer & {
+      presign?: (
+        request: Parameters<typeof signer.sign>[0],
+        options: { expiresIn: number },
+      ) => ReturnType<typeof signer.sign>;
+    };
+    if (!s3Signer.presign) {
+      throw new Error('The S3 signer does not support presigning');
+    }
+    const signed = await s3Signer.presign(
+      {
+        protocol: url.protocol,
+        hostname: url.hostname,
+        port: url.port ? Number(url.port) : undefined,
+        method: 'GET',
+        path: url.pathname,
+        headers: { host: url.host, 'x-amz-content-sha256': 'UNSIGNED-PAYLOAD' },
+        query: { 'response-content-disposition': 'attachment' },
+      },
+      { expiresIn },
+    );
+    const query = new URLSearchParams();
+    for (const [key, value] of Object.entries(signed.query ?? {})) {
+      for (const item of Array.isArray(value) ? value : [value]) {
+        query.append(key, item ?? '');
+      }
+    }
+    url.search = query.toString();
+    return url.href;
   }
 }

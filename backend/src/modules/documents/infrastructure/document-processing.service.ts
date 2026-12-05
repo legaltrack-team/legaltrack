@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { StorageService } from '../../../common/storage/storage.service';
 import { PrismaService } from '../../../database/prisma.service';
 import { AuditService } from '../../audit/audit.service';
+import { NotificationsService } from '../../notifications/notifications.service';
 import { DocumentAccessService } from '../application/document-access.service';
 import { DOCUMENT_ABANDONED_MS } from '../domain/document-lifecycle';
 import { ClamavService } from './clamav.service';
@@ -17,6 +18,7 @@ export class DocumentProcessingService {
     private readonly clamav: ClamavService,
     private readonly access: DocumentAccessService,
     private readonly audit: AuditService,
+    private readonly notifications: NotificationsService,
     config: ConfigService,
   ) {
     this.bucket = config.get<string>('S3_BUCKET_DOCUMENTS') || 'documents';
@@ -27,6 +29,7 @@ export class DocumentProcessingService {
       where: {
         id,
         status: 'SCANNING',
+        deletedAt: null,
         uploadConfirmedAt: { not: null },
         OR: [{ consentId: null }, { consent: { revokedAt: null } }],
       },
@@ -60,13 +63,14 @@ export class DocumentProcessingService {
           ? 'PENDING_REVIEW'
           : 'ACCEPTED';
 
-    await this.prisma.$transaction(async (tx) => {
+    const reviewerEmail = await this.prisma.$transaction(async (tx) => {
       if (document.uploaderRole === 'CLIENT')
         await this.access.lockUser(tx, document.uploadedBy);
       const updated = await tx.document.updateMany({
         where: {
           id,
           status: 'SCANNING',
+          deletedAt: null,
           OR: [{ consentId: null }, { consent: { revokedAt: null } }],
         },
         data: { status, scanFailedAt: null },
@@ -83,7 +87,18 @@ export class DocumentProcessingService {
         },
         tx,
       );
+      if (status !== 'PENDING_REVIEW') return;
+      const relatedCase = await tx.case.findUnique({
+        where: { id: document.caseId },
+        select: {
+          lawyer: { select: { email: true } },
+          firm: { select: { owner: { select: { email: true } } } },
+        },
+      });
+      return relatedCase?.lawyer?.email ?? relatedCase?.firm?.owner.email;
     });
+    if (reviewerEmail)
+      await this.notifications.sendDocumentPendingReview(reviewerEmail);
   }
 
   async cleanup(id: string) {
@@ -97,6 +112,7 @@ export class DocumentProcessingService {
         uploadConfirmedAt: true,
         cleanupStartedAt: true,
         objectRemovedAt: true,
+        deletedAt: true,
       },
     });
     if (!document) return;
@@ -116,7 +132,8 @@ export class DocumentProcessingService {
     } else if (
       !abandoned &&
       !revoked &&
-      (document.status !== 'INFECTED' || document.objectRemovedAt)
+      ((!document.deletedAt && document.status !== 'INFECTED') ||
+        document.objectRemovedAt)
     ) {
       return;
     }
@@ -143,6 +160,7 @@ export class DocumentProcessingService {
           data: { objectRemovedAt: new Date() },
         });
         if (!removed.count) return;
+        if (document.deletedAt) return;
       }
       await this.audit.record(
         {

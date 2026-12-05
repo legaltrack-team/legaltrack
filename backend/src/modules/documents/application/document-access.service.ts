@@ -15,6 +15,11 @@ export const DOCUMENT_ROLES = [
   'FIRM',
   'FIRM_LAWYER',
 ] as const;
+export const DOCUMENT_REVIEWER_ROLES = [
+  'PRIVATE_LAWYER',
+  'FIRM',
+  'FIRM_LAWYER',
+] as const;
 export type DocumentActor = { sub: string; role: UserRole };
 
 @Injectable()
@@ -34,6 +39,8 @@ export class DocumentAccessService {
       case 'PRIVATE_LAWYER':
       case 'FIRM_LAWYER':
         return { ...scope, lawyerId: actor.sub };
+      case 'ADMIN':
+        return scope;
       default:
         throw new ForbiddenException(
           'Недостаточно прав для работы с документами',

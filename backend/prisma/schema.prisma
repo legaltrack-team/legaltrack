@@ -311,13 +311,21 @@ model Document {
   cleanupStartedAt     DateTime?      @map("cleanup_started_at") @db.Timestamptz(3)
   objectRemovedAt      DateTime?      @map("object_removed_at") @db.Timestamptz(3)
   scanFailedAt         DateTime?      @map("scan_failed_at") @db.Timestamptz(3)
+  reviewComment        String?        @map("review_comment")
+  reviewedBy           String?        @map("reviewed_by") @db.Uuid
+  replacesDocumentId   String?        @map("replaces_document_id") @db.Uuid
+  deletedAt            DateTime?      @map("deleted_at") @db.Timestamptz(3)
 
   case     Case         @relation(fields: [caseId], references: [id])
   uploader User         @relation(fields: [uploadedBy], references: [id])
   consent  UserConsent? @relation(fields: [consentId], references: [id], onDelete: Restrict)
+  replacesDocument Document? @relation("DocumentVersions", fields: [replacesDocumentId], references: [id], onDelete: SetNull)
+  replacements     Document[] @relation("DocumentVersions")
 
   @@index([caseId])
   @@index([consentId])
+  @@index([replacesDocumentId])
+  @@index([deletedAt, objectRemovedAt])
   @@index([status, objectRemovedAt, uploadConfirmedAt, id])
   @@map("documents")
 }
@@ -460,6 +468,7 @@ enum DocumentStatus {
   SCANNING
   PENDING_REVIEW
   ACCEPTED
+  REJECTED
   INFECTED
 
   @@map("document_status")

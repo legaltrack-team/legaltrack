@@ -1,4 +1,5 @@
 import { type INestApplication, ValidationPipe } from '@nestjs/common';
+import { CreateBucketCommand, S3Client } from '@aws-sdk/client-s3';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
 import { JwtModule, JwtService } from '@nestjs/jwt';
@@ -19,6 +20,7 @@ import { DOCUMENT_ABANDONED_MS } from '../src/modules/documents/domain/document-
 import { ClamavService } from '../src/modules/documents/infrastructure/clamav.service';
 import { DocumentJobs } from '../src/modules/documents/infrastructure/document-jobs.service';
 import { DocumentProcessingService } from '../src/modules/documents/infrastructure/document-processing.service';
+import { NotificationsService } from '../src/modules/notifications/notifications.service';
 
 describe('Case document upload and special data consent', () => {
   const pdf = Buffer.from('%PDF-1.7\n');
@@ -47,6 +49,22 @@ describe('Case document upload and special data consent', () => {
   const enqueueScan = jest
     .fn<Promise<void>, [string]>()
     .mockResolvedValue(undefined);
+  const enqueueCleanup = jest
+    .fn<Promise<void>, [string]>()
+    .mockResolvedValue(undefined);
+  const sendDocumentPendingReview = jest
+    .fn<Promise<void>, [string]>()
+    .mockResolvedValue(undefined);
+  const signingStorage = new StorageService(
+    new ConfigService({
+      S3_ENDPOINT: 'http://127.0.0.1:8333',
+      S3_ACCESS_KEY: 'test-access',
+      S3_SECRET_KEY: 'test-secret',
+    }),
+  );
+  const presignDownload = jest.fn(
+    signingStorage.presignDownload.bind(signingStorage),
+  );
   const consentPath = '/api/v1/me/consents/special-data';
   const originalDate = new Date('2026-01-01T00:00:00Z');
   let app: INestApplication<App>;
@@ -82,11 +100,13 @@ describe('Case document upload and special data consent', () => {
       ],
     })
       .overrideProvider(StorageService)
-      .useValue({ putObject, getObject, deleteObject })
+      .useValue({ putObject, getObject, deleteObject, presignDownload })
       .overrideProvider(ClamavService)
       .useValue({ scan: clamavScan })
       .overrideProvider(DocumentJobs)
-      .useValue({ enqueueScan })
+      .useValue({ enqueueScan, enqueueCleanup })
+      .overrideProvider(NotificationsService)
+      .useValue({ sendDocumentPendingReview })
       .compile();
     app = module.createNestApplication();
     prisma = module.get(PrismaService);
@@ -156,6 +176,17 @@ describe('Case document upload and special data consent', () => {
       .post(`/api/v1/cases/${caseId}/documents`)
       .auth(token(id, role), { type: 'bearer' })
       .attach('file', bytes, { filename, contentType });
+  }
+
+  function documentRequest(
+    method: 'get' | 'post' | 'delete',
+    path: string,
+    user = client,
+    role: UserRole = 'CLIENT',
+  ) {
+    return request(app.getHttpServer())
+      [method](`/api/v1/cases/${caseId}/documents${path}`)
+      .auth(token(user, role), { type: 'bearer' });
   }
 
   function metadata(id: string, user: string, role: UserRole) {
@@ -251,11 +282,11 @@ describe('Case document upload and special data consent', () => {
     await upload(lawyer, 'PRIVATE_LAWYER').expect(409);
   });
 
-  it('keeps an errored scan hidden, accepts a clean lawyer upload once, and removes infected objects', async () => {
+  it('blocks downloads before a clean scan and removes infected objects', async () => {
     const { body: clean } = await upload(lawyer, 'PRIVATE_LAWYER').expect(202);
     clamavScan.mockRejectedValueOnce(new Error('scanner timed out'));
     await expect(processing.scan(clean.id)).rejects.toThrow('timed out');
-    await metadata(clean.id, client, 'CLIENT').expect(404);
+    await documentRequest('get', `/${clean.id}/download`).expect(409);
     await processing.scan(clean.id);
     await processing.scan(clean.id);
     expect(clamavScan).toHaveBeenCalledTimes(2);
@@ -271,7 +302,8 @@ describe('Case document upload and special data consent', () => {
     await processing.cleanup(infected.id);
     await processing.cleanup(infected.id);
     expect(deleteObject).toHaveBeenCalledTimes(1);
-    await metadata(infected.id, client, 'CLIENT').expect(404);
+    await metadata(infected.id, client, 'CLIENT').expect(200);
+    await documentRequest('get', `/${infected.id}/download`).expect(409);
     expect(
       (await metadata(infected.id, lawyer, 'PRIVATE_LAWYER').expect(200)).body
         .status,
@@ -370,10 +402,217 @@ describe('Case document upload and special data consent', () => {
     }
   });
 
+  it('reviews client documents, links a replacement and shows both versions to the client', async () => {
+    await grant().expect(200);
+    const { body: original } = await upload(client, 'CLIENT').expect(202);
+    await processing.scan(original.id);
+    expect(sendDocumentPendingReview).toHaveBeenCalledWith(
+      `${lawyer}@test.local`,
+    );
+
+    const rejectPath = `/${original.id}/reject`;
+    await documentRequest('post', rejectPath)
+      .send({ comment: 'Исправьте файл' })
+      .expect(403);
+    await documentRequest('post', rejectPath, lawyer, 'PRIVATE_LAWYER')
+      .send({ comment: '  ' })
+      .expect(400);
+    const rejected = await documentRequest(
+      'post',
+      rejectPath,
+      lawyer,
+      'PRIVATE_LAWYER',
+    )
+      .send({ comment: '  Исправьте файл  ' })
+      .expect(200);
+    expect(rejected.body).toMatchObject({
+      status: 'REJECTED',
+      reviewComment: 'Исправьте файл',
+      reviewedBy: lawyer,
+    });
+    await documentRequest('delete', `/${original.id}`).expect(403);
+    await documentRequest('get', `/${original.id}/download`).expect(200);
+
+    const { body: replacement } = await documentRequest('post', '')
+      .field('replacesDocumentId', original.id)
+      .attach('file', pdf, {
+        filename: 'replacement.pdf',
+        contentType: 'application/pdf',
+      })
+      .expect(202);
+    await processing.scan(replacement.id);
+    await documentRequest('get', `/${replacement.id}/download`).expect(200);
+    const accepted = await documentRequest(
+      'post',
+      `/${replacement.id}/accept`,
+      lawyer,
+      'PRIVATE_LAWYER',
+    ).expect(200);
+    expect(accepted.body).toMatchObject({
+      status: 'ACCEPTED',
+      replacesDocumentId: original.id,
+      reviewedBy: lawyer,
+    });
+    await documentRequest(
+      'post',
+      `/${replacement.id}/accept`,
+      lawyer,
+      'PRIVATE_LAWYER',
+    ).expect(409);
+    await documentRequest('post', '')
+      .attach('file', pdf, 'not-a-replacement.pdf')
+      .field('replacesDocumentId', randomUUID())
+      .expect(404);
+
+    const { body: documents } = await documentRequest('get', '').expect(200);
+    expect(documents).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: original.id,
+          status: 'REJECTED',
+          reviewComment: 'Исправьте файл',
+        }),
+        expect.objectContaining({
+          id: replacement.id,
+          replacesDocumentId: original.id,
+        }),
+      ]),
+    );
+    await documentRequest('get', '', outsider).expect(404);
+    await documentRequest('get', `/${original.id}/download`, outsider).expect(
+      404,
+    );
+    const audit = await prisma.auditLog.findMany({
+      where: { entityId: original.id, action: 'DOCUMENT_REJECTED' },
+    });
+    expect(audit).toEqual([
+      expect.objectContaining({ actorId: lawyer, caseId }),
+    ]);
+  });
+
+  it('only deletes documents owned by an authorized uploader and retries physical deletion', async () => {
+    await grant().expect(200);
+    const { body: pending } = await upload(client, 'CLIENT').expect(202);
+    await processing.scan(pending.id);
+    const { body: staff } = await upload(lawyer, 'PRIVATE_LAWYER').expect(202);
+    await processing.scan(staff.id);
+    await documentRequest(
+      'delete',
+      `/${pending.id}`,
+      lawyer,
+      'PRIVATE_LAWYER',
+    ).expect(403);
+    await documentRequest('delete', `/${staff.id}`).expect(403);
+    await documentRequest('delete', `/${pending.id}`).expect(204);
+    await documentRequest(
+      'delete',
+      `/${staff.id}`,
+      lawyer,
+      'PRIVATE_LAWYER',
+    ).expect(204);
+    expect(enqueueCleanup.mock.calls).toEqual([[pending.id], [staff.id]]);
+    await documentRequest('get', `/${pending.id}/download`).expect(404);
+    expect((await documentRequest('get', '').expect(200)).body).toEqual([]);
+    deleteObject.mockRejectedValueOnce(new Error('storage unavailable'));
+    await expect(processing.cleanup(pending.id)).rejects.toThrow(
+      'Could not delete',
+    );
+    await processing.cleanup(pending.id);
+    await processing.cleanup(staff.id);
+    expect(objects.size).toBe(0);
+    expect(
+      await prisma.auditLog.count({
+        where: { caseId, action: 'DOCUMENT_DELETED' },
+      }),
+    ).toBe(2);
+  });
+
+  it('issues a five-minute URL that downloads from private SeaweedFS and audits each issuance', async () => {
+    const credentials = {
+      accessKeyId: 'documents-test-access',
+      secretAccessKey: 'documents-test-secret',
+    };
+    const seaweed = await new GenericContainer('chrislusf/seaweedfs:4.22')
+      .withEnvironment({
+        AWS_ACCESS_KEY_ID: credentials.accessKeyId,
+        AWS_SECRET_ACCESS_KEY: credentials.secretAccessKey,
+      })
+      .withCommand([
+        'server',
+        '-s3',
+        '-dir=/data',
+        '-ip.bind=0.0.0.0',
+        '-master.volumeSizeLimitMB=128',
+      ])
+      .withExposedPorts(8333)
+      .start();
+    const endpoint = `http://${seaweed.getHost()}:${seaweed.getMappedPort(8333)}`;
+    const s3 = new S3Client({
+      endpoint,
+      credentials,
+      region: 'us-east-1',
+      forcePathStyle: true,
+    });
+    try {
+      await s3.send(new CreateBucketCommand({ Bucket: 'documents' }));
+      const storage = new StorageService(
+        new ConfigService({
+          S3_ENDPOINT: endpoint,
+          S3_ACCESS_KEY: credentials.accessKeyId,
+          S3_SECRET_KEY: credentials.secretAccessKey,
+        }),
+      );
+      const { body } = await upload(lawyer, 'PRIVATE_LAWYER').expect(202);
+      await processing.scan(body.id);
+      const { storageKey } = await prisma.document.findUniqueOrThrow({
+        where: { id: body.id },
+      });
+      await storage.putObject(
+        'documents',
+        storageKey,
+        pdf,
+        'application/pdf',
+        AbortSignal.timeout(5000),
+      );
+      await expect(
+        fetch(`${endpoint}/documents/${storageKey}`),
+      ).resolves.toMatchObject({ status: 403 });
+      for (let issuance = 0; issuance < 2; issuance++) {
+        presignDownload.mockImplementationOnce(
+          storage.presignDownload.bind(storage),
+        );
+        const response = await documentRequest(
+          'get',
+          `/${body.id}/download`,
+        ).expect(200);
+        expect(response.headers['cache-control']).toBe('no-store');
+        expect(response.body.expiresIn).toBe(300);
+        expect(
+          new URL(response.body.url).searchParams.get('X-Amz-Expires'),
+        ).toBe('300');
+        const downloaded = await fetch(response.body.url);
+        expect(downloaded.status).toBe(200);
+        expect(Buffer.from(await downloaded.arrayBuffer())).toEqual(pdf);
+      }
+      expect(
+        await prisma.auditLog.count({
+          where: {
+            entityId: body.id,
+            actorId: client,
+            action: 'DOCUMENT_DOWNLOADED',
+          },
+        }),
+      ).toBe(2);
+    } finally {
+      s3.destroy();
+      await seaweed.stop();
+    }
+  }, 60_000);
+
   it('recovers a committed upload after a failed enqueue through BullMQ and Redis', async () => {
     enqueueScan.mockRejectedValueOnce(new Error('Redis is unavailable'));
     const { body } = await upload(lawyer, 'PRIVATE_LAWYER').expect(202);
-    await metadata(body.id, client, 'CLIENT').expect(404);
+    await documentRequest('get', `/${body.id}/download`).expect(409);
     await grant().expect(200);
     const { body: revoked } = await upload(client, 'CLIENT').expect(202);
     await revoke().expect(204);

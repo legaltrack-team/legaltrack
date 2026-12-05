@@ -19,6 +19,12 @@ const SCAN_QUEUE = 'case-document-scan';
 const CLEANUP_QUEUE = 'case-document-cleanup';
 const SCAN_ATTEMPTS = 5;
 const DAY_MS = 24 * 60 * 60_000;
+const cleanupOptions = {
+  attempts: 5,
+  backoff: { type: 'exponential', delay: 60_000 },
+  removeOnComplete: true,
+  removeOnFail: true,
+};
 type DocumentJob = { id: string };
 
 @Injectable()
@@ -131,6 +137,15 @@ export class DocumentJobs implements OnApplicationBootstrap, OnModuleDestroy {
     );
   }
 
+  async enqueueCleanup(id: string) {
+    if (!this.cleanupQueue || this.closing) return;
+    await this.cleanupQueue.add(
+      'cleanup',
+      { id },
+      { ...cleanupOptions, jobId: id },
+    );
+  }
+
   @Interval(30_000)
   async reconcile() {
     if (
@@ -166,10 +181,12 @@ export class DocumentJobs implements OnApplicationBootstrap, OnModuleDestroy {
               consent: { revokedAt: { not: null } },
             },
             { status: 'INFECTED', objectRemovedAt: null },
+            { deletedAt: { not: null }, objectRemovedAt: null },
             {
               status: 'SCANNING',
               uploadConfirmedAt: { not: null },
               scanFailedAt: null,
+              deletedAt: null,
             },
           ],
         },
@@ -177,6 +194,7 @@ export class DocumentJobs implements OnApplicationBootstrap, OnModuleDestroy {
           id: true,
           status: true,
           uploadConfirmedAt: true,
+          deletedAt: true,
           consent: { select: { revokedAt: true } },
         },
         orderBy: { id: 'asc' },
@@ -194,25 +212,25 @@ export class DocumentJobs implements OnApplicationBootstrap, OnModuleDestroy {
       }
       if (this.producer?.status === 'ready') {
         const cleanup = documents.filter(
-          ({ status, uploadConfirmedAt, consent }) =>
-            !uploadConfirmedAt || consent?.revokedAt || status === 'INFECTED',
+          ({ status, uploadConfirmedAt, consent, deletedAt }) =>
+            !uploadConfirmedAt ||
+            consent?.revokedAt ||
+            deletedAt ||
+            status === 'INFECTED',
         );
         await cleanupQueue.addBulk(
           cleanup.map(({ id }) => ({
             name: 'cleanup',
             data: { id },
-            opts: {
-              jobId: id,
-              attempts: 5,
-              backoff: { type: 'exponential', delay: 60_000 },
-              removeOnComplete: true,
-              removeOnFail: true,
-            },
+            opts: { ...cleanupOptions, jobId: id },
           })),
         );
         const scans = documents.filter(
-          ({ status, uploadConfirmedAt, consent }) =>
-            status === 'SCANNING' && uploadConfirmedAt && !consent?.revokedAt,
+          ({ status, uploadConfirmedAt, consent, deletedAt }) =>
+            status === 'SCANNING' &&
+            uploadConfirmedAt &&
+            !consent?.revokedAt &&
+            !deletedAt,
         );
         await Promise.all(scans.map(({ id }) => this.enqueueScan(id)));
       }
