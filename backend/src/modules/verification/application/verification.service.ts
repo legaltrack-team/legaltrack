@@ -60,6 +60,13 @@ export class VerificationService {
         entityId: credential.id,
         after: { type: dto.type, registryNumber: dto.registryNumber },
       });
+      const admins = await this.prisma.user.findMany({
+        where: { role: 'ADMIN', status: 'ACTIVE' },
+        select: { id: true },
+      });
+      await Promise.all(admins.map(({ id }) =>
+        this.notifications.enqueue({ template: 'VERIFICATION_SUBMITTED', userId: id }),
+      ));
 
       return credential;
     });
@@ -119,12 +126,26 @@ export class VerificationService {
         after: { status: dto.action, reason: dto.reason },
       });
 
-      if (user) {
+      if (user && dto.action === 'SUSPENDED') {
+        await this.notifications.enqueue({
+          template: 'VERIFICATION_DECIDED', userId: user.id,
+          data: { detail: 'Верификация вашего профиля приостановлена.' },
+        });
+      } else if (user) {
         await this.notifications.sendVerificationDecision(
           user.email,
           dto.action === 'APPROVED',
-          dto.reason
+          dto.reason,
+          user.id,
         );
+      }
+      if (user?.firmId) {
+        const firm = await this.prisma.firm.findUnique({ where: { id: user.firmId }, select: { ownerUserId: true } });
+        if (firm) await this.notifications.enqueue({
+          template: dto.action === 'SUSPENDED' ? 'VERIFICATION_SUSPENDED' : 'VERIFICATION_DECIDED',
+          userId: firm.ownerUserId,
+          data: { detail: `Результат проверки работника: ${dto.action === 'APPROVED' ? 'одобрено' : dto.action === 'REJECTED' ? 'отклонено' : 'приостановлено'}.` },
+        });
       }
 
       return updated;

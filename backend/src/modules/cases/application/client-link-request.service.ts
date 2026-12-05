@@ -12,6 +12,7 @@ import { UserRole } from '@prisma/client';
 import { PrismaService } from '../../../database/prisma.service';
 import { TransactionContext } from '../../../database/transaction.context';
 import { AuditService } from '../../audit/audit.service';
+import { NotificationsService } from '../../notifications/notifications.service';
 import { CreateClientLinkRequestDto } from '../dto/client-link.dto';
 import { CaseAccessPolicy } from '../domain/сase-access.policy';
 
@@ -23,6 +24,7 @@ export class ClientLinkRequestService {
     private readonly prisma: PrismaService,
     private readonly txContext: TransactionContext,
     private readonly audit: AuditService,
+    private readonly notifications: NotificationsService,
   ) {
     this.accessPolicy = new CaseAccessPolicy(this.prisma);
   }
@@ -130,6 +132,13 @@ export class ClientLinkRequestService {
         },
       });
 
+      await this.notifications.enqueue({
+        template: 'CLIENT_LINK_REQUEST',
+        userId: targetClientId ?? undefined,
+        email: targetEmail ?? undefined,
+        data: targetClientId ? { caseNumber: caseRecord.number } : {},
+        expiresAt,
+      });
       return linkRequest;
     });
   }
@@ -217,6 +226,17 @@ export class ClientLinkRequestService {
         after: { clientId, nextStatus },
       });
 
+      await this.notifications.enqueue({
+        template: 'CLIENT_LINK_ACCEPTED', userId: reqRecord.createdBy,
+        data: { caseNumber: caseRecord.number },
+      });
+      if (caseRecord.status === 'DRAFT' && nextStatus === 'AWAITING_ASSIGNMENT' && caseRecord.firmId) {
+        const firm = await this.prisma.firm.findUnique({ where: { id: caseRecord.firmId }, select: { ownerUserId: true } });
+        if (firm) await this.notifications.enqueue({
+          template: 'CASE_AWAITING_ASSIGNMENT', userId: firm.ownerUserId,
+          data: { caseNumber: caseRecord.number },
+        });
+      }
       return updatedRequest;
     });
   }
@@ -264,6 +284,10 @@ export class ClientLinkRequestService {
         after: { clientId, status: 'CANCELLED' },
       });
 
+      await this.notifications.enqueue({
+        template: 'CLIENT_LINK_DECLINED', userId: reqRecord.createdBy,
+        data: { caseNumber: caseRecord.number },
+      });
       return updatedRequest;
     });
   }

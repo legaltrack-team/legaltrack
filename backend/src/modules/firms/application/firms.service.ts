@@ -171,7 +171,7 @@ export class FirmsService {
       { secret: tokenSecret, expiresIn: '72h' },
     );
 
-    await this.notifications.sendPasswordSetup(created.member.email, setPasswordToken);
+    await this.notifications.sendPasswordSetup(created.member.email, setPasswordToken, created.member.id);
 
     return {
       ...this.formatMember(created.member),

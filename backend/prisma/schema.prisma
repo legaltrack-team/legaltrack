@@ -8,6 +8,8 @@ datasource db {
 
 // Модель пользователя
 model User {
+  notifications Notification[]
+  notificationPreferences NotificationPreference[]
   id              String     @id @default(uuid(7)) @db.Uuid
   email           String     @unique
   passwordHash    String?    @map("password_hash")
@@ -345,6 +347,44 @@ model CaseStage {
 
   @@index([caseId, order])
   @@map("case_stages")
+}
+
+model NotificationPreference {
+  userId   String @map("user_id") @db.Uuid
+  category String
+  enabled  Boolean @default(true)
+  user     User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, category])
+  @@map("notification_preferences")
+}
+
+model Notification {
+  id             String @id @default(uuid(7)) @db.Uuid
+  userId         String? @map("user_id") @db.Uuid
+  channel        String @default("EMAIL")
+  template       String
+  payload        String?
+  status         NotificationStatus @default(PENDING)
+  deduplicationKey String? @unique @map("deduplication_key")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt      DateTime? @map("expires_at") @db.Timestamptz(3)
+  sentAt         DateTime? @map("sent_at") @db.Timestamptz(3)
+  deadLetteredAt DateTime? @map("dead_lettered_at") @db.Timestamptz(3)
+  user           User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status, id])
+  @@index([userId])
+  @@map("notifications")
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  SKIPPED
+  FAILED
+
+  @@map("notification_status")
 }
 
 model ClientLinkRequest {

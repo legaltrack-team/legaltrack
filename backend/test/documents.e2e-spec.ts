@@ -106,7 +106,10 @@ describe('Case document upload and special data consent', () => {
       .overrideProvider(DocumentJobs)
       .useValue({ enqueueScan, enqueueCleanup })
       .overrideProvider(NotificationsService)
-      .useValue({ sendDocumentPendingReview })
+      .useValue({
+        sendDocumentPendingReview,
+        enqueue: jest.fn().mockResolvedValue(undefined),
+      })
       .compile();
     app = module.createNestApplication();
     prisma = module.get(PrismaService);
@@ -408,6 +411,8 @@ describe('Case document upload and special data consent', () => {
     await processing.scan(original.id);
     expect(sendDocumentPendingReview).toHaveBeenCalledWith(
       `${lawyer}@test.local`,
+      expect.anything(),
+      lawyer,
     );
 
     const rejectPath = `/${original.id}/reject`;

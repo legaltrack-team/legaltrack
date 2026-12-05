@@ -84,7 +84,7 @@ export class DocumentAccessService {
   }
 
   async lockUser(tx: Prisma.TransactionClient, userId: string) {
-    await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId}::uuid FOR UPDATE`;
+    await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId}::uuid FOR NO KEY UPDATE`;
   }
 
   activeConsent(tx: Prisma.TransactionClient, userId: string) {

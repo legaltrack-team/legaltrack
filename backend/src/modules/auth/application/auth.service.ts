@@ -60,7 +60,7 @@ export class AuthService {
       });
 
       // Временно отправляем код '0000', пока не реализуем генерацию кодов в БД
-      await this.notificationsService.sendEmailConfirmation(user.email, '0000');
+      await this.notificationsService.sendEmailConfirmation(user.email, '0000', user.id);
 
       return { id: user.id, email: user.email, clientCode };
     });
@@ -106,7 +106,7 @@ export class AuthService {
       });
 
       // Временно отправляем код '0000', пока не реализуем генерацию кодов в БД
-      await this.notificationsService.sendEmailConfirmation(user.email, '0000');
+      await this.notificationsService.sendEmailConfirmation(user.email, '0000', user.id);
 
       return { id: user.id, email: user.email, status: user.lawyerProfile?.verificationStatus };
     });
@@ -154,7 +154,7 @@ export class AuthService {
       });
 
       // Временно отправляем код '0000', пока не реализуем генерацию кодов в БД
-      await this.notificationsService.sendEmailConfirmation(user.email, '0000');
+      await this.notificationsService.sendEmailConfirmation(user.email, '0000', user.id);
 
       return { id: user.id, email: user.email, status: user.ownedFirm?.verificationStatus };
     });
@@ -401,7 +401,7 @@ export class AuthService {
     });
 
     // Отправляем реальное письмо
-    await this.notificationsService.sendPasswordReset(user.email, token);
+    await this.notificationsService.sendPasswordReset(user.email, token, user.id);
 
     // Оставляем возврат токена для Postman на время разработки, но письмо уже ушло
     return { success: true, resetTokenForTesting: token };

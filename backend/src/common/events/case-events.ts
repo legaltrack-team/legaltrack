@@ -5,6 +5,7 @@ export const DOMAIN_EVENTS = {
   CASE_STATUS_CHANGED: 'case.status.changed',
   CASE_COMPLETED: 'case.completed',
   CASE_STAGE_ACTIVATED: 'case.stage.activated',
+  CASE_STAGE_NOTE_UPDATED: 'case.stage.note-updated',
 } as const;
 
 export class CaseStatusChangedEvent {
@@ -52,6 +53,7 @@ export class CaseStageActivatedEvent {
       stageOrder: number;
       stageTitle: string;
       clientNote: string;
+      plannedEnd: Date | null;
       clientId: string | null;
       clientLinkStatus: string;
       lawyerId: string | null;

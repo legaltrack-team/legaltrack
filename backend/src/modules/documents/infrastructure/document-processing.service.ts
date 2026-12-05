@@ -63,7 +63,7 @@ export class DocumentProcessingService {
           ? 'PENDING_REVIEW'
           : 'ACCEPTED';
 
-    const reviewerEmail = await this.prisma.$transaction(async (tx) => {
+    await this.prisma.$transaction(async (tx) => {
       if (document.uploaderRole === 'CLIENT')
         await this.access.lockUser(tx, document.uploadedBy);
       const updated = await tx.document.updateMany({
@@ -87,18 +87,24 @@ export class DocumentProcessingService {
         },
         tx,
       );
-      if (status !== 'PENDING_REVIEW') return;
+      if (status === 'INFECTED') return;
       const relatedCase = await tx.case.findUnique({
         where: { id: document.caseId },
         select: {
-          lawyer: { select: { email: true } },
-          firm: { select: { owner: { select: { email: true } } } },
+          clientId: true, clientLinkStatus: true,
+          lawyer: { select: { id: true, email: true } },
+          firm: { select: { owner: { select: { id: true, email: true } } } },
         },
       });
-      return relatedCase?.lawyer?.email ?? relatedCase?.firm?.owner.email;
+      if (status === 'PENDING_REVIEW') {
+        const reviewer = relatedCase?.lawyer ?? relatedCase?.firm?.owner;
+        if (reviewer) await this.notifications.sendDocumentPendingReview(reviewer.email, tx, reviewer.id);
+      } else if (relatedCase?.clientId && relatedCase.clientLinkStatus === 'CONFIRMED') {
+        await this.notifications.enqueue({
+          template: 'DOCUMENT_FROM_LAWYER', userId: relatedCase.clientId, clientCaseId: document.caseId,
+        }, tx);
+      }
     });
-    if (reviewerEmail)
-      await this.notifications.sendDocumentPendingReview(reviewerEmail);
   }
 
   async cleanup(id: string) {

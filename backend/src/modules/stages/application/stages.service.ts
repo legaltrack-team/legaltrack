@@ -8,7 +8,6 @@ import { UserRole } from '@prisma/client';
 import { PrismaService } from '../../../database/prisma.service';
 import { TransactionContext } from '../../../database/transaction.context';
 import { AuditService } from '../../audit/audit.service';
-import { NotificationsService } from '../../notifications/notifications.service';
 import { CaseAccessPolicy } from '../../cases/domain/сase-access.policy';
 import {
   assertCaseStagesEditable,
@@ -32,7 +31,6 @@ export class StagesService {
     private readonly prisma: PrismaService,
     private readonly txContext: TransactionContext,
     private readonly audit: AuditService,
-    private readonly notifications: NotificationsService,
     private readonly eventEmitter: EventEmitter2,
   ) {
     this.accessPolicy = new CaseAccessPolicy(this.prisma);
@@ -200,7 +198,7 @@ export class StagesService {
 
     // FR-44: при изменении пояснения текущего (ACTIVE) этапа отправляем email клиенту
     if (updatedStage.status === 'ACTIVE' && noteChanged) {
-      await this.notifyClientOnStageChange(existingCase, updatedStage, 'STAGE_NOTE_UPDATED');
+      this.emitStageEvent(DOMAIN_EVENTS.CASE_STAGE_NOTE_UPDATED, existingCase, updatedStage, userId, now);
     }
 
     return updatedStage;
@@ -328,26 +326,7 @@ export class StagesService {
 
     const activatedStage = allStages.find((s) => s.id === stageId);
     if (activatedStage && target.status !== 'ACTIVE') {
-      this.eventEmitter.emit(
-        DOMAIN_EVENTS.CASE_STAGE_ACTIVATED,
-        new CaseStageActivatedEvent({
-          caseId: existingCase.id,
-          caseNumber: existingCase.number,
-          caseTitle: existingCase.title,
-          stageId: activatedStage.id,
-          stageOrder: activatedStage.order,
-          stageTitle: activatedStage.title,
-          clientNote: activatedStage.clientNote,
-          clientId: existingCase.clientId,
-          clientLinkStatus: existingCase.clientLinkStatus,
-          lawyerId: existingCase.lawyerId,
-          firmId: existingCase.firmId,
-          actorId: userId,
-          occurredAt: now,
-        }),
-      );
-
-      await this.notifyClientOnStageChange(existingCase, activatedStage, 'STAGE_ACTIVATED');
+      this.emitStageEvent(DOMAIN_EVENTS.CASE_STAGE_ACTIVATED, existingCase, activatedStage, userId, now);
     }
 
     return allStages;
@@ -441,30 +420,28 @@ export class StagesService {
     return found; // ADMIN
   }
 
-  private async notifyClientOnStageChange(
-    caseRecord: { id: string; number: string; title: string; clientId: string | null; clientLinkStatus: string },
-    stage: { title: string; clientNote: string },
-    reason: 'STAGE_ACTIVATED' | 'STAGE_NOTE_UPDATED',
+  private emitStageEvent(
+    event: typeof DOMAIN_EVENTS.CASE_STAGE_ACTIVATED | typeof DOMAIN_EVENTS.CASE_STAGE_NOTE_UPDATED,
+    caseRecord: { id: string; number: string; title: string; clientId: string | null; clientLinkStatus: string; lawyerId: string | null; firmId: string | null },
+    stage: { id: string; order: number; title: string; clientNote: string; plannedEnd: Date | null },
+    actorId: string,
+    occurredAt: Date,
   ) {
-    if (!caseRecord.clientId || caseRecord.clientLinkStatus !== 'CONFIRMED') {
-      return;
-    }
-
-    const client = await this.prisma.user.findUnique({
-      where: { id: caseRecord.clientId },
-      select: { email: true, status: true },
-    });
-
-    if (!client || client.status !== 'ACTIVE') {
-      return;
-    }
-
-    await this.notifications.sendStageUpdated(client.email, {
+    this.eventEmitter.emit(event, new CaseStageActivatedEvent({
+      caseId: caseRecord.id,
       caseNumber: caseRecord.number,
       caseTitle: caseRecord.title,
+      stageId: stage.id,
+      stageOrder: stage.order,
       stageTitle: stage.title,
       clientNote: stage.clientNote,
-      reason,
-    });
+      plannedEnd: stage.plannedEnd,
+      clientId: caseRecord.clientId,
+      clientLinkStatus: caseRecord.clientLinkStatus,
+      lawyerId: caseRecord.lawyerId,
+      firmId: caseRecord.firmId,
+      actorId,
+      occurredAt,
+    }));
   }
 }

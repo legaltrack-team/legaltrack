@@ -14,6 +14,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { posix } from 'node:path';
 import { PrismaService } from '../../../database/prisma.service';
 import { StorageService } from '../../../common/storage/storage.service';
+import { NotificationsService } from '../../notifications/notifications.service';
 import {
   detectDocumentMime,
   MAX_DOCUMENT_BYTES,
@@ -56,6 +57,7 @@ export class DocumentsService {
     private readonly storage: StorageService,
     private readonly jobs: DocumentJobs,
     private readonly config: ConfigService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async preflight(caseId: string, actor: DocumentActor) {
@@ -247,6 +249,10 @@ export class DocumentsService {
         before: { status: document.status },
         after: { status },
       });
+      await this.notifications.enqueue({
+        template: status === 'ACCEPTED' ? 'DOCUMENT_ACCEPTED' : 'DOCUMENT_REJECTED',
+        userId: document.uploadedBy, clientCaseId: caseId,
+      }, tx);
       return reviewed;
     });
   }
