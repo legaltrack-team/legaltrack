@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 
-import { http } from '@/shared/api'
+import { http, readProblem } from '@/shared/api'
 
 interface MeProfile {
   fullName: string
@@ -16,10 +16,27 @@ interface LinkRequest {
   creator: { fullName: string }
 }
 
+interface NotificationPreference {
+  category: string
+  enabled: boolean
+  mandatory: boolean
+}
+
+const preferenceLabels: Record<string, string> = {
+  EMAIL_CONFIRMATION: 'Подтверждение почты',
+  PASSWORD_RESET: 'Сброс пароля',
+  PASSWORD_SETUP: 'Установка пароля',
+  CLIENT_LINK_REQUEST: 'Привязка к делу',
+  CHAT_MESSAGE: 'Сообщения в чате',
+  CASE_STAGE_NOTE_UPDATED: 'Смена пояснения этапа',
+}
+
 const profile = ref<MeProfile | null>(null)
 const problem = ref('')
 const copied = ref(false)
 const requests = ref<LinkRequest[]>([])
+const preferences = ref<NotificationPreference[]>([])
+const preferenceProblem = ref('')
 
 onMounted(async () => {
   try {
@@ -27,10 +44,31 @@ onMounted(async () => {
     profile.value = data
     const pending = await http.get<LinkRequest[]>('/api/v1/me/link-requests')
     requests.value = pending.data
-  } catch {
+  } catch { 
     problem.value = 'Не удалось загрузить профиль. Войдите настоящим клиентом.'
+    return
+  }
+
+  try {
+    const settings = await http.get<NotificationPreference[]>('/api/v1/me/notification-preferences')
+    preferences.value = settings.data
+  } catch (error) {
+    preferenceProblem.value = readProblem(error).detail
   }
 })
+
+async function togglePreference(item: NotificationPreference, enabled: boolean) {
+  if (item.mandatory) return
+  preferenceProblem.value = ''
+  const previous = item.enabled
+  item.enabled = enabled
+  try {
+    await http.patch(`/api/v1/me/notification-preferences/${item.category}`, { enabled })
+  } catch (error) {
+    item.enabled = previous
+    preferenceProblem.value = readProblem(error).detail
+  }
+}
 
 async function decide(id: string, action: 'accept' | 'decline') {
   await http.post(`/api/v1/link-requests/${id}/${action}`)
@@ -83,6 +121,22 @@ async function copyCode() {
           </button>
         </dd>
       </dl>
+    </section>
+    <section v-if="profile" class="client-card notices">
+      <h2>Уведомления на почту</h2>
+      <p v-if="preferenceProblem" class="client-problem">{{ preferenceProblem }}</p>
+      <label v-for="item in preferences" :key="item.category">
+        <input
+          type="checkbox"
+          :checked="item.enabled"
+          :disabled="item.mandatory"
+          @change="togglePreference(item, ($event.target as HTMLInputElement).checked)"
+        />
+        <span>
+          {{ preferenceLabels[item.category] ?? item.category }}
+          <small v-if="item.mandatory">Это письмо отключить нельзя</small>
+        </span>
+      </label>
     </section>
   </main>
 </template>
@@ -191,5 +245,40 @@ button {
   background: var(--color-surface);
   color: var(--color-ink);
   font-weight: 400;
+}
+
+.notices {
+  margin-top: 16px;
+}
+
+.notices h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.notices label {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--color-ink);
+}
+
+.notices label:has(input:disabled) {
+  color: var(--color-muted);
+}
+
+.notices small {
+  display: block;
+  margin-top: 2px;
+  color: var(--color-muted);
+}
+
+.notices input {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
 }
 </style>
