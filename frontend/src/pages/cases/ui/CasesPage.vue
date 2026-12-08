@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 
 import { useAuthStore } from '@/entities/auth'
 import { http, readProblem } from '@/shared/api'
+import ClientCases from './ClientCases.vue'
 import UiField from '@/shared/ui/UiField.vue'
 import UiSelect from '@/shared/ui/UiSelect.vue'
 import type { SelectOption } from '@/shared/ui/UiSelect.vue'
@@ -43,6 +44,7 @@ interface CaseListItem {
 
 const auth = useAuthStore()
 const canCreate = computed(() => auth.role === 'PRIVATE_LAWYER' || auth.role === 'FIRM')
+const isClient = computed(() => auth.role === 'CLIENT')
 
 const step = ref(1)
 const caseTypes = ref<CaseType[]>([])
@@ -105,6 +107,7 @@ async function loadCases() {
 }
 
 onMounted(async () => {
+  if (isClient.value) return
   await loadCases()
   if (!canCreate.value) return
   try {
@@ -175,7 +178,8 @@ async function finish() {
 </script>
 
 <template>
-  <main class="cases-page">
+  <ClientCases v-if="isClient" />
+  <main v-else class="cases-page">
     <h1>Дела</h1>
 
     <section class="cases-card">
