@@ -64,6 +64,27 @@ const note = ref('')
 const plannedEnd = ref('')
 const dragIndex = ref(-1)
 
+interface CaseDocument {
+  id: string
+  name: string
+  status: string
+  createdAt: string
+  size: number
+  uploaderRole: string
+  uploaderNameSnapshot: string
+}
+
+const documents = ref<CaseDocument[]>([])
+const documentProblem = ref('')
+const fileInput = ref<HTMLInputElement | null>(null)
+const rejectId = ref('')
+const rejectComment = ref('')
+
+const reviewDocuments = computed(() =>
+  documents.value.filter((item) => item.status === 'PENDING_REVIEW' || item.status === 'SCANNING'),
+)
+const caseDocuments = computed(() => documents.value.filter((item) => item.status === 'ACCEPTED'))
+
 const active = computed(() => stages.value.find((stage) => stage.status === 'ACTIVE') ?? null)
 const activeIndex = computed(() => stages.value.findIndex((stage) => stage.status === 'ACTIVE'))
 const statusOptions = computed(() => nextStatus[status.value] ?? [])
@@ -169,9 +190,76 @@ async function drop(index: number) {
   )
 }
 
+function fileSize(bytes: number) {
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} КБ`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} МБ`
+}
+
+function whoUploaded(item: CaseDocument) {
+  return item.uploaderRole === 'CLIENT' ? 'Клиент' : 'Вы'
+}
+
+async function loadDocuments() {
+  const { data } = await http.get<CaseDocument[]>(`/api/v1/cases/${props.caseId}/documents`)
+  documents.value = data
+}
+
+async function onDocumentFile(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file) return
+  documentProblem.value = ''
+  const body = new FormData()
+  body.set('file', file)
+  pending.value = true
+  try {
+    await http.post(`/api/v1/cases/${props.caseId}/documents`, body)
+    await loadDocuments()
+  } catch (error) {
+    documentProblem.value = readProblem(error).detail
+  } finally {
+    pending.value = false
+  }
+}
+
+async function acceptDocument(id: string) {
+  documentProblem.value = ''
+  pending.value = true
+  try {
+    await http.post(`/api/v1/cases/${props.caseId}/documents/${id}/accept`)
+    await loadDocuments()
+  } catch (error) {
+    documentProblem.value = readProblem(error).detail
+  } finally {
+    pending.value = false
+  }
+}
+
+async function rejectDocument() {
+  const comment = rejectComment.value.trim()
+  if (!comment) {
+    documentProblem.value = 'Напишите, что нужно исправить'
+    return
+  }
+  documentProblem.value = ''
+  pending.value = true
+  try {
+    await http.post(`/api/v1/cases/${props.caseId}/documents/${rejectId.value}/reject`, { comment })
+    rejectId.value = ''
+    rejectComment.value = ''
+    await loadDocuments()
+  } catch (error) {
+    documentProblem.value = readProblem(error).detail
+  } finally {
+    pending.value = false
+  }
+}
+
 onMounted(async () => {
   try {
     await loadStages()
+    await loadDocuments()
   } catch (error) {
     problem.value = readProblem(error).detail
   }
@@ -250,6 +338,43 @@ onMounted(async () => {
         <button type="button" class="workspace-save" :disabled="pending" @click="saveNote">
           Сохранить и уведомить клиента
         </button>
+      </section>
+
+      <section class="workspace-docs" aria-label="Документы">
+        <div class="workspace-stages-head">
+          <h3>Документы</h3>
+          <button type="button" :disabled="pending" @click="fileInput?.click()">Загрузить</button>
+          <input
+            ref="fileInput"
+            class="workspace-file"
+            type="file"
+            accept=".pdf,.jpg,.jpeg,.png,.docx"
+            @change="onDocumentFile"
+          />
+        </div>
+        <p v-if="documentProblem" class="workspace-problem">{{ documentProblem }}</p>
+        <h4 class="docs-review-title">На проверке · {{ reviewDocuments.length }}</h4>
+        <p v-if="reviewDocuments.length === 0" class="workspace-state">Нет файлов на проверке.</p>
+        <article v-for="item in reviewDocuments" :key="item.id" class="workspace-review">
+          <strong>{{ item.name }}</strong>
+          <span>{{ whoUploaded(item) }} · {{ fileSize(item.size) }}</span>
+          <div v-if="item.status === 'PENDING_REVIEW'">
+            <button type="button" class="workspace-save" :disabled="pending" @click="acceptDocument(item.id)">
+              Принять
+            </button>
+            <button type="button" :disabled="pending" @click="rejectId = item.id">Отклонить…</button>
+          </div>
+          <form v-if="rejectId === item.id" class="workspace-reject" @submit.prevent="rejectDocument">
+            <textarea v-model="rejectComment" rows="3" placeholder="Что нужно исправить"></textarea>
+            <button type="submit" :disabled="pending">Отклонить</button>
+          </form>
+        </article>
+        <h4 class="docs-case-title">В деле · {{ caseDocuments.length }}</h4>
+        <p v-if="caseDocuments.length === 0" class="workspace-state">Принятых документов нет.</p>
+        <p v-for="item in caseDocuments" :key="item.id" class="workspace-file-row">
+          <span>{{ item.name }}</span>
+          <span>{{ whoUploaded(item) }}</span>
+        </p>
       </section>
     </div>
   </section>
@@ -430,5 +555,71 @@ onMounted(async () => {
   border: 0;
   background: var(--color-primary);
   color: #fff;
+}
+
+.workspace-docs {
+  flex: 1 1 320px;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+}
+
+.workspace-docs h4 {
+  margin: 4px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.docs-review-title {
+  color: var(--color-warning-text);
+}
+
+.docs-case-title {
+  color: var(--color-muted);
+}
+
+.workspace-file {
+  display: none;
+}
+
+.workspace-review {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 2px solid var(--color-warning-border);
+  border-radius: 10px;
+  background: var(--color-warning-soft);
+}
+
+.workspace-review div,
+.workspace-file-row {
+  display: flex;
+  gap: 8px;
+}
+
+.workspace-review div button {
+  flex: 1;
+}
+
+.workspace-reject textarea {
+  width: 100%;
+  min-height: 72px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 8px;
+  font: inherit;
+}
+
+.workspace-file-row {
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-line-divider);
+  font-size: 14px;
 }
 </style>
