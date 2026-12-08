@@ -40,6 +40,7 @@ interface CaseDocument {
   id: string
   name: string
   status: string
+  reviewComment: string | null
 }
 
 const statusText: Record<string, string> = {
@@ -60,12 +61,14 @@ const stageMark: Record<CaseStage['status'], string> = {
 }
 
 const documentStatus: Record<string, string> = {
-  SCANNING: 'На проверке',
+  SCANNING: 'Проверяем файл',
   PENDING_REVIEW: 'На проверке у юриста',
   ACCEPTED: 'Принят',
   REJECTED: 'Нужно заменить',
-  INFECTED: 'Отклонён',
+  INFECTED: 'Файл заблокирован',
 }
+
+const consentKey = 'legaltrack.specialDataConsent'
 
 const cases = ref<CaseCard[]>([])
 const problem = ref('')
@@ -74,6 +77,12 @@ const documents = ref<CaseDocument[]>([])
 const documentsProblem = ref('')
 const tab = ref<'stages' | 'documents'>('stages')
 const dialog = ref<HTMLDialogElement | null>(null)
+const fileInput = ref<HTMLInputElement | null>(null)
+const consentOpen = ref(false)
+const consentChecked = ref(false)
+const consentGranted = ref(localStorage.getItem(consentKey) === '1')
+const replacesId = ref('')
+const uploadPending = ref(false)
 
 const stageLine = computed(() => {
   return (item: CaseCard) => {
@@ -140,6 +149,91 @@ async function openCase(id: string) {
 function closeCase() {
   dialog.value?.close()
   detail.value = null
+  consentOpen.value = false
+}
+
+function canDownload(status: string) {
+  return status !== 'SCANNING' && status !== 'INFECTED'
+}
+
+async function reloadDocuments() {
+  if (!detail.value) return
+  const { data } = await http.get<CaseDocument[]>(`/api/v1/cases/${detail.value.id}/documents`)
+  documents.value = data
+}
+
+function beginUpload(documentId = '') {
+  replacesId.value = documentId
+  documentsProblem.value = ''
+  if (!consentGranted.value) {
+    consentChecked.value = false
+    consentOpen.value = true
+    return
+  }
+  fileInput.value?.click()
+}
+
+async function acceptConsent() {
+  if (!consentChecked.value) return
+  uploadPending.value = true
+  try {
+    await http.post('/api/v1/me/consents/special-data', { accepted: true })
+    consentGranted.value = true
+    localStorage.setItem(consentKey, '1')
+    consentOpen.value = false
+    fileInput.value?.click()
+  } catch (error) {
+    documentsProblem.value = readProblem(error).detail
+  } finally {
+    uploadPending.value = false
+  }
+}
+
+async function onFile(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file || !detail.value) return
+  if (file.size > 20 * 1024 * 1024) {
+    documentsProblem.value = 'Размер файла превышает 20 МБ'
+    return
+  }
+
+  const body = new FormData()
+  body.set('file', file)
+  if (replacesId.value) body.set('replacesDocumentId', replacesId.value)
+  uploadPending.value = true
+  documentsProblem.value = ''
+  try {
+    await http.post(`/api/v1/cases/${detail.value.id}/documents`, body)
+    replacesId.value = ''
+    await reloadDocuments()
+  } catch (error) {
+    const message = readProblem(error).detail
+    if (message.includes('согласие')) {
+      consentGranted.value = false
+      localStorage.removeItem(consentKey)
+      consentChecked.value = false
+      consentOpen.value = true
+      return
+    }
+    documentsProblem.value = message
+  } finally {
+    uploadPending.value = false
+  }
+}
+
+async function downloadDocument(documentId: string) {
+  if (!detail.value) return
+  documentsProblem.value = ''
+  try {
+    const { data } = await http.get<{ url: string }>(
+      `/api/v1/cases/${detail.value.id}/documents/${documentId}/download`,
+    )
+    window.open(data.url, '_blank', 'noopener')
+  } catch (error) {
+    documentsProblem.value = readProblem(error).detail
+  }
 }
 
 onMounted(loadCases)
@@ -211,13 +305,54 @@ onMounted(loadCases)
         </ol>
 
         <section v-else class="documents" aria-label="Документы дела">
+          <input
+            ref="fileInput"
+            class="file-input"
+            type="file"
+            accept=".pdf,.jpg,.jpeg,.png,.docx"
+            @change="onFile"
+          />
+          <button type="button" class="upload-button" :disabled="uploadPending" @click="beginUpload()">
+            Загрузить
+          </button>
           <p v-if="documentsProblem" class="client-problem">{{ documentsProblem }}</p>
-          <p v-else-if="documents.length === 0">Документов пока нет.</p>
+          <p v-if="documents.length === 0">Документов пока нет.</p>
           <ul v-else>
             <li v-for="document in documents" :key="document.id">
-              {{ document.name }} · {{ documentStatus[document.status] ?? document.status }}
+              <span>{{ document.name }}</span>
+              <span :class="`doc-status doc-status--${document.status.toLowerCase()}`">
+                {{ documentStatus[document.status] ?? document.status }}
+              </span>
+              <button
+                v-if="canDownload(document.status)"
+                type="button"
+                @click="downloadDocument(document.id)"
+              >
+                Скачать
+              </button>
+              <template v-if="document.status === 'REJECTED'">
+                <p v-if="document.reviewComment">{{ document.reviewComment }}</p>
+                <button type="button" @click="beginUpload(document.id)">Загрузить новую версию</button>
+              </template>
             </li>
           </ul>
+
+          <div v-if="consentOpen" class="consent" role="dialog" aria-labelledby="consent-title">
+            <h3 id="consent-title">Документы могут содержать особые сведения</h3>
+            <p>
+              Документы по делу могут содержать сведения о здоровье, судимости, частной и семейной жизни. Такие сведения будут доступны только юристу (конторе), который ведёт ваше дело, и администраторам платформы в случаях, указанных в Политике.
+            </p>
+            <label>
+              <input v-model="consentChecked" type="checkbox" />
+              Я даю согласие на обработку специальных персональных данных, содержащихся в загружаемых мной документах, в целях ведения моего дела на платформе LegalTrack, до удаления документов или отзыва согласия.
+            </label>
+            <div>
+              <button type="button" :disabled="!consentChecked || uploadPending" @click="acceptConsent">
+                Продолжить
+              </button>
+              <button type="button" @click="consentOpen = false">Отмена</button>
+            </div>
+          </div>
         </section>
       </div>
     </dialog>
@@ -498,10 +633,105 @@ h1 {
 }
 
 .documents ul {
-  margin: 0;
-  padding-left: 18px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
   display: flex;
   flex-direction: column;
+  gap: 12px;
+}
+
+.documents li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+}
+
+.documents li p {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--color-danger);
+}
+
+.documents button,
+.consent button {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  background: var(--color-surface);
+  font: inherit;
+  cursor: pointer;
+}
+
+.upload-button,
+.consent button:first-child {
+  border: 0;
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.upload-button:disabled,
+.consent button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.file-input {
+  display: none;
+}
+
+.doc-status {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.doc-status--scanning {
+  color: var(--color-muted);
+}
+
+.doc-status--pending_review {
+  color: var(--color-warning-text);
+}
+
+.doc-status--accepted {
+  color: var(--color-primary);
+}
+
+.doc-status--rejected,
+.doc-status--infected {
+  color: var(--color-danger);
+}
+
+.consent {
+  margin-top: 16px;
+  padding: 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+}
+
+.consent h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.consent p,
+.consent label {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.consent label {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.consent div {
+  display: flex;
   gap: 8px;
 }
 </style>
