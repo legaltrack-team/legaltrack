@@ -4,6 +4,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useAuthStore } from '@/entities/auth'
 import { http, readProblem } from '@/shared/api'
 import ClientCases from './ClientCases.vue'
+import LawyerWorkspace from './LawyerWorkspace.vue'
 import UiField from '@/shared/ui/UiField.vue'
 import UiSelect from '@/shared/ui/UiSelect.vue'
 import type { SelectOption } from '@/shared/ui/UiSelect.vue'
@@ -45,6 +46,7 @@ interface CaseListItem {
 const auth = useAuthStore()
 const canCreate = computed(() => auth.role === 'PRIVATE_LAWYER' || auth.role === 'FIRM')
 const isClient = computed(() => auth.role === 'CLIENT')
+const openedCase = ref<CaseListItem | null>(null)
 
 const step = ref(1)
 const caseTypes = ref<CaseType[]>([])
@@ -199,8 +201,10 @@ async function finish() {
           <tbody>
             <tr v-for="item in cases" :key="item.id">
               <td>
-                <span class="cases-number">{{ item.number }}</span>
-                <span class="cases-title">{{ item.title }}</span>
+                <button type="button" class="cases-open" @click="openedCase = item">
+                  <span class="cases-number">{{ item.number }}</span>
+                  <span class="cases-title">{{ item.title }}</span>
+                </button>
               </td>
               <td>{{ linkText[item.clientLinkStatus] ?? item.clientLinkStatus }}</td>
               <td>{{ statusText[item.status] ?? item.status }}</td>
@@ -210,6 +214,16 @@ async function finish() {
         </table>
       </div>
     </section>
+
+    <LawyerWorkspace
+      v-if="openedCase"
+      :case-id="openedCase.id"
+      :case-number="openedCase.number"
+      :case-title="openedCase.title"
+      :case-status="openedCase.status"
+      @close="openedCase = null"
+      @changed="loadCases"
+    />
 
     <section v-if="canCreate && created && !problem" class="cases-card">
       <h2>Дело создано</h2>
@@ -396,6 +410,16 @@ td {
 .cases-number,
 .cases-title {
   display: block;
+}
+
+.cases-open {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
 }
 
 .cases-number {
