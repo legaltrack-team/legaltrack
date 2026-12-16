@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Редактирование профиля юриста · LegalTrack</title>
+  <link rel="stylesheet" href="hi-fi.css">
+  <link rel="stylesheet" href="sprint-2.css">
+  <script src="sprint-2.js" defer></script>
+</head>
+<body data-prototype="LawyerProfileEdit">
+<a class="skip-link" href="#main-content">К основному содержанию</a>
+<header class="workspace-header"><div class="header-inner">
+  <a class="brand" href="index.html">LegalTrack</a>
+  <nav aria-label="Экраны Спринта 2"><a href="FirmCabinetHiFi.html">Кабинет</a><a href="CaseWizard.html">Создать дело</a><a href="LawyerWorkspaceHiFi.html">Рабочее место</a><a href="LawyerProfileEdit.html" aria-current="page">Профиль</a></nav>
+</div></header>
+<div class="preview-controls prototype-bar">
+  <a href="index.html">Все макеты</a>
+  <label>Состояние <select id="preview-state">
+    <option value="ready">Данные</option><option value="loading">Загрузка</option>
+    <option value="empty">Пусто</option><option value="error">Ошибка</option>
+  </select></label>
+</div>
+<main id="main-content" tabindex="-1" class="workspace-page stack">
+  <div class="heading">
+    <div class="heading-text"><p class="meta">Личный кабинет</p><h1>Редактирование профиля</h1></div>
+    <a class="action" href="Profile.html">Публичный профиль</a>
+  </div>
+  <div class="split" data-content>
+    <section class="panel stack">
+      <h2>Публичные данные</h2>
+      <form class="stack" id="lawyer-form">
+        <div class="form-grid">
+          <label class="field">ФИО<input type="text" name="lawyer-name" value="Анна Коваль" required autocomplete="name"></label>
+          <label class="field">Практикует с<input type="number" name="lawyer-since" value="2016" min="1900" max="2026" aria-describedby="since-hint"></label>
+          <p class="meta full-row" id="since-hint">Укажите год начала практики. Он виден в каталоге и профиле.</p>
+          <label class="field full-row">Фото<input type="file" name="lawyer-photo" accept="image/jpeg,image/png,image/webp"><span class="field-help">JPG, PNG или WEBP, до 5 МБ</span></label>
+          <div class="full-row"><label class="field">О себе<textarea name="lawyer-about" rows="3">Веду наследственные и семейные дела. Помогаю подготовить документы для нотариуса.</textarea></label></div>
+          <fieldset class="choice-group full-row"><legend>Сферы права</legend><label><input type="checkbox" name="lawyer-scope" value="inheritance" checked> Наследственное</label><label><input type="checkbox" name="lawyer-scope" value="family"> Семейное</label><label><input type="checkbox" name="lawyer-scope" value="civil"> Гражданское</label></fieldset>
+          <label class="field">Телефон<input type="tel" name="lawyer-phone" value="+375 00 000-00-00"></label>
+<label class="field">Email для связи<input type="email" name="lawyer-email" value="anna@example.com"></label>
+<label class="field">Адрес приёма<input type="text" name="lawyer-address" value="Минск, по записи"></label>
+<label class="field">Сайт<input type="url" name="lawyer-site" value="https://example.com"></label>
+        </div>
+        <div class="actions"><button type="submit" class="action primary">Сохранить изменения</button></div>
+        <p id="lawyer-saved" role="status" hidden></p>
+      </form>
+    </section>
+    <aside class="stack">
+      <section class="panel stack"><h2>Карточка в каталоге</h2>
+        <span class="avatar" aria-hidden="true" id="lawyer-initials">АК</span><h3 id="lawyer-summary">Анна Коваль</h3>
+        <div class="badges"><span class="badge verified">Лицензия проверена · Адвокат</span></div>
+        <p class="meta" id="lawyer-preview-since">Практикует с 2016</p>
+        <p><strong>4,9 из 5</strong> · 6 отзывов</p>
+        <p class="meta">Только отзывы по делам, завершённым на платформе.</p>
+        <p><strong>8</strong> дел завершено</p>
+      </section>
+    </aside>
+  </div>
+  <section class="panel state-panel stack compact" id="screen-state" aria-labelledby="state-heading" hidden>
+    <h2 id="state-heading" tabindex="-1"></h2>
+    <p class="meta" id="state-description"></p>
+    <progress id="state-progress" aria-label="Загрузка данных" hidden></progress>
+    <button class="action" id="state-action" type="button" hidden></button>
+  </section>
+  <p class="visually-hidden" id="announcement" role="status"></p>
+</main>
+</body>
+</html>

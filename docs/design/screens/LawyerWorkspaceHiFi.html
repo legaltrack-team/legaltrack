@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Рабочее пространство юриста · LegalTrack</title>
+  <link rel="stylesheet" href="hi-fi.css">
+  <link rel="stylesheet" href="sprint-2.css">
+  <script src="sprint-2.js" defer></script>
+</head>
+<body data-prototype="LawyerWorkspaceHiFi">
+<a class="skip-link" href="#main-content">К основному содержанию</a>
+<header class="workspace-header"><div class="header-inner">
+  <a class="brand" href="index.html">LegalTrack</a>
+  <nav aria-label="Экраны Спринта 2"><a href="FirmCabinetHiFi.html">Кабинет</a><a href="CaseWizard.html">Создать дело</a><a href="LawyerWorkspaceHiFi.html" aria-current="page">Рабочее место</a><a href="LawyerProfileEdit.html">Профиль</a></nav>
+</div></header>
+<div class="preview-controls prototype-bar">
+  <a href="index.html">Все макеты</a>
+  <label>Состояние <select id="preview-state">
+    <option value="ready">Данные</option><option value="loading">Загрузка</option>
+    <option value="empty">Пусто</option><option value="error">Ошибка</option>
+  </select></label>
+</div>
+<main id="main-content" tabindex="-1" class="workspace-page stack">
+  <div class="heading">
+    <div class="heading-text"><p class="meta">Рабочее пространство юриста</p><h1>Оформление наследства</h1>
+      <p class="meta" id="workspace-case-meta"><span class="case-number">LT-2026-000124</span> · Принятие наследства · Обновлено 16.12.2026</p></div>
+    <label class="field" data-content>Статус дела<select id="case-status"></select></label>
+  </div>
+  <div class="split" data-content>
+    <div class="stack">
+      <section class="panel stack" aria-labelledby="stages-title">
+        <div class="section-head"><h2 id="stages-title" tabindex="-1">Этапы</h2><button type="button" class="action primary" id="stage-add">Добавить этап</button></div>
+        <ol class="timeline" id="stage-list"></ol>
+      </section>
+    </div>
+    <aside class="stack">
+      <section class="panel stack" aria-labelledby="note-title">
+        <div class="stack compact"><h2 id="note-title">Пояснение к текущему этапу</h2><p class="meta" id="active-stage-name"></p></div>
+        <form class="stack" id="note-form">
+          <label class="field">Что нужно сделать клиенту<textarea name="client-note" rows="3" maxlength="2000"></textarea></label>
+          <label class="field">Плановый срок (необязательно)<input type="date" name="planned-end" value=""></label>
+          <p class="meta">Если пояснение изменится, клиент получит письмо.</p>
+          <div class="actions"><button type="submit" class="action primary">Сохранить</button></div>
+          <p id="note-saved" role="status" hidden></p>
+        </form>
+      </section>
+      <section class="panel stack compact"><h2>Клиент</h2><strong id="case-client-name">Мария Савицкая</strong><p class="meta" id="case-client-state">Участие подтверждено</p></section>
+      <section class="panel stack"><h2>Документы</h2>
+        <ul class="simple-list" id="workspace-files">
+          <li><strong>Паспорт.pdf</strong><p><span class="badge waiting">На проверке у юриста</span></p></li>
+          <li><strong>Заявление нотариусу.docx</strong><p><span class="badge verified">Принят</span></p></li>
+        </ul>
+        <p class="meta" id="case-files-note" hidden>В деле пока нет документов.</p>
+      </section>
+    </aside>
+  </div>
+  <section class="panel state-panel stack compact" id="screen-state" aria-labelledby="state-heading" hidden>
+    <h2 id="state-heading" tabindex="-1"></h2>
+    <p class="meta" id="state-description"></p>
+    <progress id="state-progress" aria-label="Загрузка данных" hidden></progress>
+    <button class="action" id="state-action" type="button" hidden></button>
+  </section>
+  <p class="visually-hidden" id="announcement" role="status"></p>
+</main>
+<dialog class="workspace-dialog" id="stage-dialog" aria-labelledby="stage-dialog-heading">
+  <form class="stack" id="stage-dialog-form">
+    <h2 id="stage-dialog-heading">Добавить этап</h2>
+    <label class="field">Название этапа<input type="text" name="stage-name" value="" required maxlength="160"></label>
+    <div class="actions"><button type="submit" class="action primary">Сохранить</button><button type="button" class="action" data-close>Отмена</button></div>
+  </form>
+</dialog>
+</body>
+</html>

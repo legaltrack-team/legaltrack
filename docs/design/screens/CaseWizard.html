@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Мастер создания дела · LegalTrack</title>
+  <link rel="stylesheet" href="hi-fi.css">
+  <link rel="stylesheet" href="sprint-2.css">
+  <script src="sprint-2.js" defer></script>
+</head>
+<body data-prototype="CaseWizard">
+<a class="skip-link" href="#main-content">К основному содержанию</a>
+<header class="workspace-header"><div class="header-inner">
+  <a class="brand" href="index.html">LegalTrack</a>
+  <nav aria-label="Экраны Спринта 2"><a href="FirmCabinetHiFi.html">Кабинет</a><a href="CaseWizard.html" aria-current="page">Создать дело</a><a href="LawyerWorkspaceHiFi.html">Рабочее место</a><a href="LawyerProfileEdit.html">Профиль</a></nav>
+</div></header>
+<div class="preview-controls prototype-bar">
+  <a href="index.html">Все макеты</a>
+  <label>Состояние <select id="preview-state">
+    <option value="ready">Данные</option><option value="loading">Загрузка</option>
+    <option value="empty">Пусто</option><option value="error">Ошибка</option>
+  </select></label>
+</div>
+<main id="main-content" tabindex="-1" class="workspace-page stack">
+  <div class="heading">
+    <div class="heading-text"><p class="meta">Дела</p><h1>Создать дело</h1><p class="meta">Выберите шаблон, чтобы перенести его этапы в новое дело.</p></div>
+  </div>
+  <div class="stack" data-content>
+    <ol class="steps" aria-label="Шаги создания дела">
+      <li aria-current="step">1. Тип дела</li><li>2. Шаблон</li><li>3. Название</li><li>4. Клиент</li>
+    </ol>
+    <div class="split">
+      <section class="panel stack">
+        <form class="stack" id="wizard-form">
+          <section class="stack" data-step="0"><h2 tabindex="-1">Какое дело нужно создать?</h2>
+            <label class="field">Тип дела<select id="case-type" required>
+              <option value="">Выберите тип</option>
+            </select></label>
+          </section>
+          <section class="stack" data-step="1" hidden><h2 tabindex="-1">Выберите шаблон</h2>
+            <label class="field">Шаблон<select id="case-template" required disabled></select></label>
+            <p class="meta">Этапы можно изменить после создания дела.</p>
+          </section>
+          <section class="stack" data-step="2" hidden><h2 tabindex="-1">Назовите дело</h2>
+            <label class="field">Название дела<input type="text" name="case-title" value="" required minlength="3" maxlength="160" placeholder="Например, Оформление наследства" disabled></label>
+          </section>
+          <section class="stack" data-step="3" hidden><h2 tabindex="-1">Кому отправить запрос?</h2>
+            <fieldset class="choice-group"><legend>Способ привязки</legend>
+              <label><input type="radio" name="client-mode" value="code" checked disabled> Код клиента</label>
+              <label><input type="radio" name="client-mode" value="email" disabled> Email</label>
+            </fieldset>
+            <label class="field"><span id="client-label">Код клиента</span><input id="client-value" required disabled aria-describedby="client-hint"></label>
+            <p class="meta" id="client-hint">Клиент найдёт код в своём профиле.</p>
+          </section>
+          <div class="actions"><button class="action primary" id="wizard-next" type="submit">Дальше</button><button type="button" class="action" id="wizard-back" hidden>Назад</button></div>
+        </form>
+        <div class="stack" id="wizard-success" hidden>
+          <h2 tabindex="-1">Дело создано</h2>
+          <p>LT-2026-000124 · Ждёт подтверждения клиента</p>
+          <p id="wizard-result"></p>
+          <div class="actions"><a class="action primary" href="LawyerWorkspaceHiFi.html?draft=1">Открыть дело</a><button type="button" class="action" id="wizard-reset">Создать ещё</button></div>
+        </div>
+      </section>
+      <aside class="panel stack wizard-preview" aria-labelledby="preview-title">
+        <h2 id="preview-title">Параметры дела</h2>
+        <dl class="review-data"><dt>Тип</dt><dd id="preview-type">Не выбран</dd><dt>Шаблон</dt><dd id="preview-template">Не выбран</dd><dt>Название</dt><dd id="preview-name">Не указано</dd></dl>
+        <div class="stack compact" id="preview-stages" hidden><h3>Этапы из шаблона</h3><ol id="preview-stage-list"></ol></div>
+      </aside>
+    </div>
+  </div>
+  <section class="panel state-panel stack compact" id="screen-state" aria-labelledby="state-heading" hidden>
+    <h2 id="state-heading" tabindex="-1"></h2>
+    <p class="meta" id="state-description"></p>
+    <progress id="state-progress" aria-label="Загрузка данных" hidden></progress>
+    <button class="action" id="state-action" type="button" hidden></button>
+  </section>
+  <p class="visually-hidden" id="announcement" role="status"></p>
+</main>
+</body>
+</html>

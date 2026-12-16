@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Кабинет конторы · LegalTrack</title>
+  <link rel="stylesheet" href="hi-fi.css">
+  <link rel="stylesheet" href="sprint-2.css">
+  <script src="sprint-2.js" defer></script>
+</head>
+<body data-prototype="FirmCabinetHiFi">
+<a class="skip-link" href="#main-content">К основному содержанию</a>
+<header class="workspace-header"><div class="header-inner">
+  <a class="brand" href="index.html">LegalTrack</a>
+  <nav aria-label="Экраны Спринта 2"><a href="FirmCabinetHiFi.html" aria-current="page">Кабинет</a><a href="CaseWizard.html">Создать дело</a><a href="LawyerWorkspaceHiFi.html">Рабочее место</a><a href="LawyerProfileEdit.html">Профиль</a></nav>
+</div></header>
+<div class="preview-controls prototype-bar">
+  <a href="index.html">Все макеты</a>
+  <label>Состояние <select id="preview-state">
+    <option value="ready">Данные</option><option value="loading">Загрузка</option>
+    <option value="empty">Пусто</option><option value="error">Ошибка</option>
+  </select></label>
+</div>
+<main id="main-content" tabindex="-1" class="workspace-page stack">
+  <div class="heading">
+    <div class="heading-text"><h1>Кабинет конторы</h1><p class="meta">Профиль, работники и дела конторы</p></div>
+    <a class="action primary" data-content href="CaseWizard.html">Создать дело</a>
+  </div>
+  <div class="stack" data-content>
+    <section class="panel heading" aria-label="Сведения о конторе">
+      <div class="header-inner" style="padding:0;margin:0"><span class="avatar square" aria-hidden="true">ПП</span>
+      <div class="heading-text"><strong id="firm-summary">Правовая практика</strong><p class="meta">УНП 192837465</p></div></div>
+      <span class="badge verified">Лицензия проверена · Юридические услуги</span>
+    </section>
+    <div class="section-tabs" role="group" aria-label="Разделы кабинета">
+      <button type="button" aria-pressed="true" aria-controls="firm-profile" data-panel="firm-profile">Профиль конторы</button>
+      <button type="button" aria-pressed="false" aria-controls="firm-members" data-panel="firm-members">Работники</button>
+      <button type="button" aria-pressed="false" aria-controls="firm-queue" data-panel="firm-queue">Распределение</button>
+    </div>
+    <section class="panel stack" id="firm-profile">
+      <h2>Публичный профиль</h2>
+      <form class="stack" id="firm-form">
+        <div class="form-grid">
+          <label class="field">Наименование<input type="text" name="firm-name" value="Правовая практика" required></label>
+          <label class="field">Логотип<input type="file" name="firm-logo" accept="image/jpeg,image/png,image/webp"><span class="field-help">JPG, PNG или WEBP, до 5 МБ</span></label>
+          <div class="full-row"><label class="field">Описание<textarea name="firm-description" rows="3">Сопровождаем наследственные и семейные дела в Минске.</textarea></label></div>
+          <fieldset class="choice-group full-row"><legend>Сферы права</legend><label><input type="checkbox" name="firm-scope" value="inheritance" checked> Наследственное</label><label><input type="checkbox" name="firm-scope" value="family"> Семейное</label><label><input type="checkbox" name="firm-scope" value="civil"> Гражданское</label></fieldset>
+          <label class="field">Телефон<input type="tel" name="firm-phone" value="+375 00 000-00-00"></label>
+<label class="field">Email для связи<input type="email" name="firm-email" value="office@example.com"></label>
+<label class="field">Адрес приёма<input type="text" name="firm-address" value="Минск, по записи"></label>
+<label class="field">Сайт<input type="url" name="firm-site" value="https://example.com"></label>
+        </div>
+        <div class="actions"><button type="submit" class="action primary">Сохранить профиль</button></div>
+        <p id="firm-saved" role="status" hidden></p>
+      </form>
+    </section>
+    <section class="panel stack" id="firm-members" hidden>
+      <div class="section-head"><h2>Работники</h2><button type="button" class="action primary" id="member-add">Добавить работника</button></div>
+      <p class="meta table-hint">Прокрутите таблицу, чтобы увидеть все столбцы.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Таблица работников">
+        <table class="member-table">
+          <thead><tr><th scope="col">Работник</th><th scope="col">Сферы</th><th scope="col">Проверка</th><th scope="col">Активные / завершено</th><th scope="col">Оценка</th><th scope="col">Действия</th></tr></thead>
+          <tbody id="member-rows"></tbody>
+        </table>
+      </div>
+      <p class="notice" id="members-empty" hidden>Работников пока нет. Добавьте юриста, чтобы отправить ему приглашение.</p>
+    </section>
+    <section class="panel stack" id="firm-queue" hidden>
+      <div class="section-head"><h2>Ожидают распределения</h2><span class="badge waiting">1 дело</span></div>
+      <div class="notice stack compact"><p class="meta case-number">LT-2026-000125</p><h3>Оформление алиментов</h3><p>Клиент подтвердил участие 16.12.2026. Ведущий юрист ещё не назначен.</p></div>
+    </section>
+  </div>
+  <section class="panel state-panel stack compact" id="screen-state" aria-labelledby="state-heading" hidden>
+    <h2 id="state-heading" tabindex="-1"></h2>
+    <p class="meta" id="state-description"></p>
+    <progress id="state-progress" aria-label="Загрузка данных" hidden></progress>
+    <button class="action" id="state-action" type="button" hidden></button>
+  </section>
+  <p class="visually-hidden" id="announcement" role="status"></p>
+</main>
+<dialog class="workspace-dialog" id="member-dialog" aria-labelledby="member-dialog-heading">
+  <form class="stack" id="member-dialog-form">
+    <h2 id="member-dialog-heading">Добавить работника</h2>
+    <div class="form-grid">
+      <label class="field">ФИО<input type="text" name="member-name" value="" required></label>
+      <label class="field">Email для приглашения<input type="email" name="member-email" value="" required></label>
+      <label class="field">Телефон<input type="tel" name="member-phone" value=""></label>
+      <label class="field">Фото<input type="file" name="member-photo" accept="image/jpeg,image/png,image/webp"></label>
+      <fieldset class="choice-group full-row"><legend>Сферы права</legend><label><input type="checkbox" name="member-scope" value="inheritance" checked> Наследственное</label><label><input type="checkbox" name="member-scope" value="family"> Семейное</label><label><input type="checkbox" name="member-scope" value="civil"> Гражданское</label></fieldset>
+      <div class="full-row stack" id="member-credential">
+        <label class="field">Вид документа<select name="member-type"><option>Свидетельство об аттестации</option><option>Адвокатская лицензия</option></select></label>
+        <label class="field">Номер документа<input type="text" name="member-number" value="" required></label>
+        <label class="field">Кем выдан<input type="text" name="member-issuer" value="" required></label>
+        <label class="field">Дата выдачи<input type="date" name="member-date" value="" required></label>
+        <label class="field">Скан документа<input type="file" name="member-file" accept=".pdf,.jpg,.jpeg,.png" required></label>
+      </div>
+    </div>
+    <div class="actions"><button type="submit" class="action primary">Сохранить</button><button type="button" class="action" data-close>Отмена</button></div>
+  </form>
+</dialog>
+</body>
+</html>
