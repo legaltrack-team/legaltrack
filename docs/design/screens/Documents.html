@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Документы дела · LegalTrack</title>
+  <link rel="stylesheet" href="hi-fi.css">
+  <link rel="stylesheet" href="documents.css">
+  <script src="documents.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">К основному содержанию</a>
+<header class="documents-header"><div>
+  <a href="index.html" class="brand">LegalTrack</a>
+  <nav aria-label="Основная навигация"><a href="Catalog.html">Юристы</a><a href="ClientCases.html" aria-current="page">Дела</a><a href="Chat.html">Чат</a></nav>
+</div></header>
+<div class="preview-controls">
+  <a href="index.html">Все макеты</a>
+  <label>Роль <select id="role"><option value="client">Клиент</option><option value="lawyer">Юрист</option></select></label>
+  <label>Состояние <select id="state">
+    <option value="ready">Документы</option><option value="loading">Загрузка списка</option>
+    <option value="empty">Документов нет</option><option value="error">Ошибка списка</option>
+    <option value="uploading">Загрузка файла</option><option value="upload-error">Ошибка загрузки</option>
+    <option value="consent-error">Ошибка согласия</option><option value="revoked">Согласие отозвано</option>
+  </select></label>
+</div>
+<main id="main-content" tabindex="-1" class="documents-page">
+  <a id="back-link" href="ClientCases.html">← Мои дела</a>
+  <section class="panel case-heading">
+    <div><p class="eyebrow">LT-2026-000124 · Наследственное дело</p><h1>Оформление наследства</h1>
+      <p class="muted" id="case-owner">Юрист Анна Коваль · Обновлено 16.12.2026</p>
+    </div><span class="badge accepted">В работе</span>
+  </section>
+  <nav class="case-sections" aria-label="Разделы дела">
+    <a id="stages-link" href="ClientCases.html?case=ready">Этапы</a><a href="Documents.html" aria-current="page">Документы</a>
+  </nav>
+  <section class="panel document-panel" aria-labelledby="documents-title">
+    <div class="section-heading"><div><h2 id="documents-title">Документы дела</h2><p class="muted" id="role-hint">Здесь все документы вашего дела, включая отправленные на проверку.</p></div>
+      <button class="action primary" id="upload" type="button">Загрузить документ</button>
+    </div>
+    <p id="formats" class="muted">PDF, JPG, PNG или DOCX, до 20 МБ. Файл станет доступен после проверки безопасности.</p>
+    <p id="withdrawn" class="notice" hidden>Согласие на обработку специальных данных отозвано. Загрузка недоступна. Ваши загруженные документы будут удалены в течение 15 дней.</p>
+    <input id="file" class="visually-hidden" type="file" tabindex="-1" accept=".pdf,.jpg,.jpeg,.png,.docx" aria-label="Выберите документ" aria-describedby="formats">
+    <section id="upload-progress" class="notice" hidden aria-labelledby="upload-title">
+      <h3 id="upload-title">Загружаем документ</h3><p id="upload-name"></p><progress aria-label="Загрузка файла"></progress><p>Дождитесь окончания загрузки.</p>
+    </section>
+    <section id="list-state" class="state-panel" hidden><h3 id="state-title"></h3><p id="state-text"></p><button class="action" id="retry" type="button">Повторить</button></section>
+    <ul class="document-list" id="document-list" aria-label="Документы"></ul>
+  </section>
+  <aside class="notice" id="consent-note"><h2>О ваших данных</h2><p>Согласие можно отозвать отдельно в профиле, в разделе «Мои данные». После отзыва загрузка недоступна, ваши документы удаляются в течение 15 дней.</p><a href="../../legal/consent.md">Условия обработки данных</a></aside>
+</main>
+<p class="visually-hidden" role="status" id="announcement" aria-live="polite"></p>
+
+<dialog id="consent" aria-labelledby="consent-title" aria-describedby="consent-description">
+  <form method="dialog" class="dialog-body">
+    <h2 id="consent-title">Документы могут содержать особые сведения</h2>
+    <p id="consent-description">Документы по делу могут содержать сведения о здоровье, судимости, частной и семейной жизни. Такие сведения будут доступны только юристу (конторе), который ведёт ваше дело, и администраторам платформы в случаях, указанных в Политике.</p>
+    <label class="consent-check"><input id="consent-check" type="checkbox">Я даю согласие на обработку специальных персональных данных, содержащихся в загружаемых мной документах, в целях ведения моего дела на платформе LegalTrack, до удаления документов или отзыва согласия.</label>
+    <p><a href="../../legal/consent.md#2-согласие-на-обработку-специальных-персональных-данных-special_data-v1" target="_blank" rel="noopener">Полный текст согласия (новая вкладка)</a> · <a href="../../legal/privacy-policy.md" target="_blank" rel="noopener">Политика (новая вкладка)</a></p>
+    <p class="muted">Отозвать согласие можно в разделе «Мои данные». Загруженные документы будут удалены в течение 15 дней.</p>
+    <p class="error-message" id="consent-error" role="alert" hidden>Не удалось сохранить согласие. Повторите попытку. Файл ещё не выбран и не загружен.</p>
+    <div class="actions"><button type="button" class="action primary" id="consent-continue" disabled>Продолжить</button><button class="action" value="cancel">Отмена</button></div>
+  </form>
+</dialog>
+<dialog id="reject-dialog" aria-labelledby="reject-title">
+  <form id="reject-form" class="dialog-body">
+    <h2 id="reject-title">Что нужно исправить в документе?</h2>
+    <p id="reject-name"></p>
+    <label class="field">Комментарий клиенту<textarea id="reject-comment" rows="4" required maxlength="2000" placeholder="Например, загрузите все страницы документа"></textarea></label>
+    <p class="muted">Клиент увидит комментарий рядом с документом и сможет отправить новую версию.</p>
+    <div class="actions"><button class="action danger" type="submit">Отклонить документ</button><button class="action" id="reject-cancel" type="button">Отмена</button></div>
+  </form>
+</dialog>
+<dialog id="delete-dialog" aria-labelledby="delete-title">
+  <form method="dialog" class="dialog-body"><h2 id="delete-title">Удалить документ?</h2><p id="delete-name"></p><p>Восстановить документ после удаления не получится.</p><div class="actions"><button class="action danger" id="delete-confirm" value="delete">Удалить</button><button class="action" value="cancel">Отмена</button></div></form>
+</dialog>
+</body>
+</html>
